@@ -1,0 +1,95 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 12vh 16px 40px;
+  background: linear-gradient(145deg, #f0edff, #f8f8fc 65%, #f4f2fc);
+  color: #25213e;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 660px;
+  margin: auto;
+  border: 1px solid #e5e2f2;
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 18px 55px #38266b12, 0 3px 10px #38266b06;
+}
+
+header {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px 24px 0 0;
+  padding: 32px;
+  background: #f0edff;
+}
+
+h1, button, form, li, label { display: flex; align-items: center; }
+h1 { margin: 0; gap: 12px; font-size: 32px; letter-spacing: -1.2px; }
+p { margin: 6px 0 0; color: #59546e; }
+.landscape { position: absolute; right: 0; bottom: 0; width: 32%; }
+.content { padding: 32px; }
+form { gap: 10px; }
+
+#title, button {
+  font: inherit;
+  border-radius: 12px;
+  min-height: 50px;
+}
+
+#title {
+  min-width: 0;
+  flex: 1;
+  padding: 0 15px;
+  border: 1px solid #ccc8db;
+  color: inherit;
+}
+
+#title::placeholder { color: #706c80; }
+:focus-visible { outline: 3px solid #896fec; outline-offset: 3px; }
+
+button {
+  cursor: pointer;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  background: #6046ce;
+  color: white;
+  font-weight: 600;
+  padding: 0 20px;
+  transition: background-color .16s, color .16s;
+}
+
+button span { font-size: 23px; font-weight: 400; }
+button:hover { background: #4932ab; }
+h2 { font-size: 19px; margin: 30px 0 13px; }
+ul { margin: 0; padding: 0; }
+li { border: 1px solid #e6e3ef; border-radius: 12px; padding: 7px 9px 7px 15px; gap: 8px; }
+li + li { margin-top: 10px; }
+label { flex: 1; gap: 12px; min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
+input[type="checkbox"] { margin: 0; width: 20px; height: 20px; flex: none; accent-color: #6046ce; cursor: pointer; }
+input:checked + span { color: #716c82; text-decoration: line-through; }
+.delete { min-height: 44px; width: 44px; padding: 0; background: transparent; color: #716c82; }
+.delete:hover { color: #b32141; background: #fff0f3; }
+
+#empty {
+  padding: 28px 12px 36px;
+  border: 1px dashed #d6cfed;
+  border-radius: 15px;
+  text-align: center;
+  background: #faf9ff;
+  color: #645f78;
+  font-size: 15px;
+}
+
+#empty p { color: #30294a; font-weight: 650; margin: 4px 0; font-size: 18px; }
+
+@media (max-width: 540px) {
+  body { padding: 6vh 12px 24px; }
+  header, .content { padding: 20px; }
+  .landscape { display: none; }
+  form { flex-direction: column; align-items: stretch; }
+  h2 { margin-top: 22px; }
+}
