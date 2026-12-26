@@ -136,3 +136,26 @@ function handleButton(event) {
 for (const button of buttons) {
   button.addEventListener('click', handleButton);
 }
+
+// Keyboard keys that are written differently from their button labels.
+const keyAliases = {
+  '-': '−',
+  '*': '×',
+  '/': '÷',
+  Enter: '=',
+  Escape: 'AC',
+  Backspace: '⌫'
+};
+
+document.addEventListener('keydown', function (event) {
+  // Leave browser shortcuts such as Ctrl + - (zoom) alone.
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+  const key = keyAliases[event.key] || event.key;
+  const button = Array.from(buttons).find(item => item.textContent === key);
+  if (!button) return;
+
+  // Stops Enter from also pressing a focused button, and / from opening search.
+  event.preventDefault();
+  button.click();
+});
