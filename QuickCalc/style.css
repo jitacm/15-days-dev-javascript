@@ -76,6 +76,15 @@ button:hover { filter: brightness(.95); }
 button:active { transform: scale(.95); }
 button:focus-visible { outline: 3px solid #185da8; outline-offset: 2px; }
 
+.history { margin-top: 20px; grid-column: 1 / -1; }
+.history div { display: flex; justify-content: space-between; align-items: center; }
+.history h2 { margin: 0; font-size: 16px; }
+.history p { margin: 8px 0 0; font-size: 14px; color: #5b6b80; }
+.history ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.history li + li { margin-top: 6px; }
+.history button { font-size: 14px; border-radius: 10px; min-height: 40px; padding: 6px 12px; }
+.history li button { width: 100%; text-align: right; overflow-wrap: anywhere; }
+
 @media (max-height: 520px) {
   main { padding: 12px; }
   h1 { margin-bottom: 8px; font-size: 18px; }

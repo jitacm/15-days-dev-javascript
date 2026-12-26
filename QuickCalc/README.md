@@ -38,6 +38,7 @@ Improve the application by introducing useful mathematical features, better inpu
 - Pressing equals with a missing operand leaves the calculation in place.
 - Keyboard input: digits, `.`, `+`, `-`, `*`, `/`, **Enter** or `=`, **Backspace**, and **Escape** for AC.
 - **⌫** deletes the last digit of the number being typed.
+- **History** keeps the last five calculations, saved in the browser. Select one to reuse its result, or **Clear** the list.
 - **AC** resets the calculator, including after a division-by-zero error.
 - After a result, press a digit to start fresh or an operator to continue. Chained operations run from left to right.
 
