@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuickCalc – Basic Calculator Application</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1><img src="assets/favicon.svg" width="34" height="34" alt="">QuickCalc</h1>
+    <output aria-label="Calculator display" aria-live="polite" aria-atomic="true">0</output>
+    <div class="keypad">
+      <button id="clear" aria-label="AC – All clear">AC</button>
+      <button class="operator" aria-label="Divide">÷</button>
+      <button class="operator" aria-label="Multiply">×</button>
+
+      <button>7</button>
+      <button>8</button>
+      <button>9</button>
+      <button class="operator" aria-label="Subtract">−</button>
+
+      <button>4</button>
+      <button>5</button>
+      <button>6</button>
+      <button class="operator" aria-label="Add">+</button>
+
+      <button>1</button>
+      <button>2</button>
+      <button>3</button>
+      <button id="equals" aria-label="Equals">=</button>
+
+      <button id="zero">0</button>
+      <button aria-label="Decimal point">.</button>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,98 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 12px;
+  color: #21344c;
+  background: linear-gradient(135deg, #e1edf7, #f5f6f8 55%, #fcebdd);
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  width: min(100%, 380px);
+  min-width: 0;
+  padding: clamp(14px, 5vw, 24px);
+  background: #fff;
+  border: 1px solid #dfe5ec;
+  border-radius: 30px;
+  box-shadow: 0 22px 50px #23374c18, 0 4px 10px #23374c0a;
+}
+
+h1 {
+  margin: 0 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  letter-spacing: -0.8px;
+}
+
+output {
+  display: block;
+  padding: 18px 16px;
+  border-radius: 17px;
+  background: #21344c;
+  color: white;
+  text-align: right;
+  font-size: clamp(32px, 10vw, 46px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+output.compact { font-size: 22px; }
+
+.keypad {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: clamp(48px, 9vh, 68px);
+  gap: clamp(8px, 2.5vw, 12px);
+}
+
+button {
+  border: 1px solid #21344c0d;
+  border-radius: 16px;
+  background: #f2f5f8;
+  color: inherit;
+  font: 600 23px system-ui, sans-serif;
+  box-shadow: 0 2px 2px #21344c0e;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .12s, filter .12s, background-color .15s;
+}
+
+.operator { background: #dceafa; color: #214f88; font-size: 27px; }
+.operator.selected { background: #25568f; color: white; }
+#clear, #zero { grid-column: span 2; }
+#clear { background: #ffe4d5; color: #943509; font-size: 20px; }
+#equals { grid-row: span 2; background: #ff814b; color: #321c11; font-size: 32px; }
+button:hover { filter: brightness(.95); }
+button:active { transform: scale(.95); }
+button:focus-visible { outline: 3px solid #185da8; outline-offset: 2px; }
+
+@media (max-height: 520px) {
+  main { padding: 12px; }
+  h1 { margin-bottom: 8px; font-size: 18px; }
+  output { padding: 8px 12px; font-size: 30px; }
+  .keypad { margin-top: 10px; gap: 6px; grid-auto-rows: 44px; }
+}
+
+/* Keep the display beside the keypad on short landscape screens. */
+@media (min-width: 540px) and (max-height: 420px) {
+  main {
+    width: min(100%, 700px);
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 12px;
+    align-content: center;
+  }
+  h1 { align-self: end; }
+  output { align-self: start; font-size: 24px; padding: 12px 6px; }
+  .keypad { grid-column: 2; grid-row: 1 / 3; margin-top: 0; }
+}
