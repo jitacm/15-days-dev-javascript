@@ -69,7 +69,7 @@ button {
 
 .operator { background: #dceafa; color: #214f88; font-size: 27px; }
 .operator.selected { background: #25568f; color: white; }
-#clear, #zero { grid-column: span 2; }
+#zero { grid-column: span 2; }
 #clear { background: #ffe4d5; color: #943509; font-size: 20px; }
 #equals { grid-row: span 2; background: #ff814b; color: #321c11; font-size: 32px; }
 button:hover { filter: brightness(.95); }

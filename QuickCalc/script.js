@@ -39,6 +39,14 @@ function enterDigit(key) {
   }
 }
 
+function deleteDigit() {
+  // Results are final, and there may be no second number to edit yet.
+  if (showingResult || currentInput === '') return;
+
+  // With an operator pending, removing every digit waits for a new number.
+  currentInput = currentInput.slice(0, -1) || (operator ? '' : '0');
+}
+
 function showError(message) {
   reset();
   currentInput = message;
@@ -113,6 +121,8 @@ function handleButton(event) {
     reset();
   } else if (hasError) {
     return;
+  } else if (key === '⌫') {
+    deleteDigit();
   } else if (key === '=') {
     calculate();
   } else if (button.classList.contains('operator')) {
