@@ -1,3 +1,4 @@
+
 const display = document.querySelector('output');
 const buttons = document.querySelectorAll('button');
 
@@ -6,7 +7,9 @@ let previousInput = '';
 let operator = '';
 let showingResult = false;
 let hasError = false;
+let memory = 0;
 
+// Reset calculator (memory remains unchanged)
 function reset() {
   currentInput = '0';
   previousInput = '';
@@ -15,18 +18,33 @@ function reset() {
   hasError = false;
 }
 
+// Update calculator display
 function updateDisplay() {
   const text = currentInput || previousInput;
+
   display.textContent = text;
   display.classList.toggle('compact', text.length > 9);
 
   for (const button of buttons) {
-    button.classList.toggle('selected', button.textContent === operator);
+    button.classList.toggle(
+      'selected',
+      button.classList.contains('operator') &&
+      button.textContent === operator
+    );
   }
 }
 
+// Format calculated numbers
+function formatNumber(number) {
+  return String(
+    Number.isInteger(number)
+      ? number
+      : Number(number.toPrecision(15))
+  );
+}
+
+// Enter digits and decimal point
 function enterDigit(key) {
-  // A digit starts over after a result. An operator can reuse that result.
   if (showingResult) reset();
 
   if (key === '.') {
@@ -39,33 +57,40 @@ function enterDigit(key) {
   }
 }
 
+// Display errors
 function showError(message) {
   reset();
   currentInput = message;
   hasError = true;
 }
 
+// Perform calculations
 function calculate() {
   if (!operator || currentInput === '') return;
 
   const left = Number(previousInput);
   const right = Number(currentInput);
+
   if (!Number.isFinite(left) || !Number.isFinite(right)) {
     showError('Number too large');
     return;
   }
 
   let result;
+
   switch (operator) {
     case '+':
       result = left + right;
       break;
+
     case '−':
       result = left - right;
       break;
+
     case '×':
       result = left * right;
       break;
+
     case '÷':
       if (right === 0) {
         showError('Cannot divide by zero');
@@ -73,6 +98,7 @@ function calculate() {
       }
       result = left / right;
       break;
+
     default:
       return;
   }
@@ -82,15 +108,14 @@ function calculate() {
     return;
   }
 
-  // Remove small rounding artefacts from everyday decimal calculations.
-  currentInput = String(Number.isInteger(result) ? result : Number(result.toPrecision(15)));
+  currentInput = formatNumber(result);
   previousInput = '';
   operator = '';
   showingResult = true;
 }
 
+// Select arithmetic operator
 function selectOperator(key) {
-  // Replace a pending operator if the second number hasn't been entered.
   if (currentInput === '') {
     operator = key;
     return;
@@ -105,11 +130,56 @@ function selectOperator(key) {
   showingResult = false;
 }
 
+// Handle memory operations
+function handleMemory(action) {
+  if (action === 'clear') {
+    memory = 0;
+    return;
+  }
+
+  if (hasError) return;
+
+  if (action === 'recall') {
+    currentInput = formatNumber(memory);
+
+    if (!operator) {
+      previousInput = '';
+    }
+
+    showingResult = !operator;
+    return;
+  }
+
+  const value = Number(currentInput);
+
+  if (!Number.isFinite(value)) return;
+
+  let result;
+
+  if (action === 'add') {
+    result = memory + value;
+  } else if (action === 'subtract') {
+    result = memory - value;
+  } else {
+    return;
+  }
+
+  if (!Number.isFinite(result)) {
+    showError('Number too large');
+    return;
+  }
+
+  memory = Number(formatNumber(result));
+}
+
+// Handle all button clicks
 function handleButton(event) {
   const button = event.currentTarget;
   const key = button.textContent;
 
-  if (key === 'AC') {
+  if (button.classList.contains('memory')) {
+    handleMemory(button.dataset.memory);
+  } else if (key === 'AC') {
     reset();
   } else if (hasError) {
     return;
@@ -120,9 +190,14 @@ function handleButton(event) {
   } else {
     enterDigit(key);
   }
+
   updateDisplay();
 }
 
+// Attach click events
 for (const button of buttons) {
   button.addEventListener('click', handleButton);
 }
+
+// Initial display
+updateDisplay();

@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -10,9 +11,22 @@
 </head>
 <body>
   <main>
-    <h1><img src="assets/favicon.svg" width="34" height="34" alt="">QuickCalc</h1>
+    <h1>
+      <img src="assets/favicon.svg" width="34" height="34" alt="">
+      QuickCalc
+    </h1>
+
     <output aria-label="Calculator display" aria-live="polite" aria-atomic="true">0</output>
+
     <div class="keypad">
+
+      <!-- Memory functions -->
+      <button class="memory" data-memory="clear" aria-label="Memory Clear">MC</button>
+      <button class="memory" data-memory="recall" aria-label="Memory Recall">MR</button>
+      <button class="memory" data-memory="add" aria-label="Memory Add">M+</button>
+      <button class="memory" data-memory="subtract" aria-label="Memory Subtract">M−</button>
+
+      <!-- Calculator controls -->
       <button id="clear" aria-label="AC – All clear">AC</button>
       <button class="operator" aria-label="Divide">÷</button>
       <button class="operator" aria-label="Multiply">×</button>
@@ -34,6 +48,7 @@
 
       <button id="zero">0</button>
       <button aria-label="Decimal point">.</button>
+
     </div>
   </main>
 </body>
