@@ -1,17 +1,25 @@
+
 * {
   box-sizing: border-box;
 }
+
+:root {
+  --accent: #ffda52;
+}
+
 body {
   margin: 0;
-  font:
-    16px/1.55 system-ui,
-    sans-serif;
+  font: 16px/1.55 system-ui, sans-serif;
+  background: #17191d;
+  color: #f6f6f6;
 }
+
 main {
-  width: min(92%, 1120px);
+  width: min(92%, 920px);
   margin: auto;
   padding: 32px 0;
 }
+
 header,
 h1,
 .row {
@@ -20,44 +28,102 @@ h1,
   gap: 12px;
   flex-wrap: wrap;
 }
+
 header {
   justify-content: space-between;
   margin-bottom: 36px;
+  color: #ccd0da;
+  border-bottom: 1px solid #383a40;
+  padding-bottom: 22px;
 }
+
 h1,
 h2,
 p {
   margin: 0;
 }
+
 h1 {
   font-size: 24px;
   letter-spacing: -1px;
 }
+
 h2 {
   font-size: clamp(21px, 4vw, 32px);
   letter-spacing: -0.04em;
 }
+
+.heading {
+  justify-content: space-between;
+}
+
+b {
+  font: 700 40px monospace;
+  color: var(--accent);
+}
+
+small {
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+#hint {
+  color: #bcc4cd;
+}
+
+section,
+article,
+aside {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+section {
+  background: #23262c;
+  border-radius: 16px;
+  padding: clamp(16px, 3vw, 30px);
+  margin: 22px 0;
+}
+
+section small {
+  color: #72eab0;
+}
+
+#passage,
+textarea {
+  font: clamp(16px, 2vw, 20px)/1.65 monospace;
+  margin-top: 10px;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  resize: vertical;
+  background: #23262c;
+  color: #f6f6f6;
+  padding: 14px;
+  border: 1px solid #555b65;
+  border-radius: 10px;
+  margin: 0 0 18px;
+}
+
+textarea::placeholder {
+  color: #9299a5;
+}
+
 button,
 input,
-textarea,
 select {
   font: inherit;
   color: inherit;
   max-width: 100%;
   min-width: 0;
 }
-input,
-textarea,
-select {
-  width: 100%;
-  background: transparent;
-  padding: 11px;
-  border: 1px solid #849198;
-  border-radius: 10px;
-}
-textarea {
-  resize: vertical;
-}
+
 button {
   cursor: pointer;
   border: 0;
@@ -66,95 +132,97 @@ button {
   background: var(--accent);
   color: #101722;
   font-weight: 650;
-  transition:
-    transform 0.18s,
-    filter 0.18s;
+  transition: transform 0.18s, filter 0.18s;
 }
+
 button:hover:enabled {
   transform: translateY(-2px);
   filter: brightness(0.93);
 }
+
 button:disabled {
   cursor: default;
   opacity: 0.55;
 }
+
 button.secondary {
   background: transparent;
   color: inherit;
   border: 1px solid #838995;
 }
-label {
-  display: block;
-  font-weight: 550;
-  margin: 12px 0;
-}
-small {
-  font-weight: 650;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-size: 12px;
-}
-section,
-article,
-aside {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
+
 :focus-visible {
   outline: 3px solid #419fff;
   outline-offset: 2px;
 }
+
 [hidden] {
   display: none !important;
 }
-:root {
-  --accent: #ffda52;
+
+/* Live WPM display */
+.live-stats {
+  display: flex;
+  justify-content: flex-end;
+  margin: 18px 0;
 }
-body {
-  background: #17191d;
-  color: #f6f6f6;
+
+.live-stat {
+  min-width: 135px;
+  padding: 14px 22px;
+  text-align: center;
+  background: #23262c;
+  border: 1px solid #383a40;
+  border-radius: 14px;
 }
-main {
-  max-width: 920px;
-}
-header {
-  color: #ccd0da;
-  border-bottom: 1px solid #383a40;
-  padding-bottom: 22px;
-}
-.heading {
-  justify-content: space-between;
-}
-b {
-  font: 700 40px monospace;
-  color: var(--accent);
-}
-#hint {
+
+.live-stat span,
+.live-stat small {
+  display: block;
   color: #bcc4cd;
 }
-section {
-  background: #23262c;
-  border-radius: 16px;
-  padding: clamp(16px, 3vw, 30px);
-  margin: 22px 0;
+
+.live-stat strong {
+  display: block;
+  margin: 3px 0;
+  color: var(--accent);
+  font: 700 36px monospace;
 }
-section small {
+
+.live-stat small {
   color: #72eab0;
 }
-#passage,
-textarea {
-  font: clamp(16px, 2vw, 20px)/1.65 monospace;
-  margin-top: 10px;
-}
-textarea {
-  margin: 0 0 18px;
-}
+
+/* Final results */
 #result {
   display: flex;
   flex-wrap: wrap;
   gap: 24px;
   justify-content: space-around;
 }
+
 #result span {
   display: grid;
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 20px 0;
+  }
+
+  header {
+    margin-bottom: 24px;
+  }
+
+  .live-stats {
+    justify-content: center;
+  }
+
+  .live-stat {
+    width: 100%;
+  }
+
+  .row button {
+    width: 100%;
+  }
 }

@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -18,18 +19,30 @@
         </h1>
         <small>Typing practice</small>
       </header>
+
       <div class="row heading">
         <h2>One minute. Your pace.</h2>
         <b id="timer">60s</b>
       </div>
+
       <p id="hint" role="status">
         Start the test, then copy the passage. The clock starts with your first
         character.
       </p>
+
       <section>
         <small id="topic"></small>
         <p id="passage"></p>
       </section>
+
+      <div class="live-stats" aria-live="polite">
+        <div class="live-stat">
+          <span>Live Speed</span>
+          <strong id="live-wpm">0</strong>
+          <small>WPM</small>
+        </div>
+      </div>
+
       <textarea
         id="entry"
         rows="4"
@@ -40,11 +53,13 @@
         autocapitalize="off"
         autocomplete="off"
       ></textarea>
+
       <section id="result" hidden aria-live="polite"></section>
+
       <div class="row">
-        <button id="start">Start Test</button
-        ><button class="secondary" id="restart" hidden>Restart Test</button
-        ><button id="new" class="secondary">New Paragraph</button>
+        <button id="start">Start Test</button>
+        <button class="secondary" id="restart" hidden>Restart Test</button>
+        <button id="new" class="secondary">New Paragraph</button>
       </div>
     </main>
   </body>
