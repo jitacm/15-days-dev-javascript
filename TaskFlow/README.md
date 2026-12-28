@@ -138,6 +138,15 @@ By working on TaskFlow, you can practise how to:
 - Select, create and update DOM elements to render task titles safely.
 - Connect event listeners to form, checkbox and button interactions.
 - Keep Boolean completion state consistent with the visible checklist.
+## Quick Testing Checklist
+
+Before submitting a pull request for TaskFlow, verify these basics:
+
+- **Empty & whitespace input:** Try submitting an empty field and spaces-only text to confirm validation rejects both without adding a blank task.
+- **Add & Enter key:** Add two tasks—one using the **Add Task** button and one by pressing **Enter**—and verify both appear in the list.
+- **Toggle completion:** Check the first task to confirm the strike-through style applies, then uncheck it to verify it returns to normal.
+- **Delete & empty state:** Delete both tasks one at a time and confirm only the selected task is removed and the empty-list message returns after the last deletion.
+- **Responsive check:** Resize the browser window (or check on a phone) to verify the form, checkboxes, and delete buttons remain readable and usable.
 
 ## Event Information
 
