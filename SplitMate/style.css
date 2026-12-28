@@ -180,6 +180,14 @@ article span {
 article p {
   grid-column: 1/-1;
 }
+#settlements {
+  margin: 0;
+  padding-left: 20px;
+  font-variant-numeric: tabular-nums;
+}
+#settlements li {
+  margin-top: 10px;
+}
 .positive {
   color: #007457;
 }

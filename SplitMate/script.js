@@ -96,6 +96,33 @@ function calculateBalances() {
   }
   return rows.map((row) => ({ ...row, balance: row.paid - row.share }));
 }
+function calculateSettlements() {
+  const creditors = [],
+    debtors = [];
+  for (const row of calculateBalances()) {
+    if (row.balance > 0) creditors.push({ name: row.name, left: row.balance });
+    if (row.balance < 0) debtors.push({ name: row.name, left: -row.balance });
+  }
+  // Pair the largest amounts first. Every transfer clears at least one person.
+  creditors.sort((a, b) => b.left - a.left);
+  debtors.sort((a, b) => b.left - a.left);
+  const transfers = [];
+  let c = 0,
+    d = 0;
+  while (c < creditors.length && d < debtors.length) {
+    const amountPaise = Math.min(creditors[c].left, debtors[d].left);
+    transfers.push({
+      from: debtors[d].name,
+      to: creditors[c].name,
+      amountPaise,
+    });
+    creditors[c].left -= amountPaise;
+    debtors[d].left -= amountPaise;
+    if (!creditors[c].left) c++;
+    if (!debtors[d].left) d++;
+  }
+  return transfers;
+}
 function line(parent, title, value, detail, tone = "") {
   const row = document.createElement("article");
   const strong = document.createElement("strong");
@@ -136,6 +163,21 @@ function renderBalances() {
       row.balance > 0 ? "positive" : row.balance < 0 ? "negative" : "",
     );
   }
+  renderSettlements();
+}
+function renderSettlements() {
+  const transfers = calculateSettlements();
+  get("settlements").replaceChildren();
+  for (const { from, to, amountPaise } of transfers) {
+    const item = document.createElement("li");
+    item.textContent = from + " pays " + to + " " + money(amountPaise);
+    get("settlements").append(item);
+  }
+  get("settlementNote").textContent = transfers.length
+    ? "Suggested payments that clear every balance."
+    : expenses.length
+      ? "Everyone is settled up."
+      : "Add an expense to see who should pay whom.";
 }
 function resetGroup() {
   if (!confirm("Clear all members and expenses?")) return;
@@ -158,3 +200,4 @@ get("expense").addEventListener("submit", addExpense);
 get("reset").addEventListener("click", resetGroup);
 renderMembers();
 renderExpenses();
+renderBalances();
