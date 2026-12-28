@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -29,7 +30,22 @@
       </form>
 
       <h2>My tasks</h2>
+
+      <input
+        id="search"
+        type="search"
+        placeholder="Search tasks..."
+        aria-label="Search tasks"
+        autocomplete="off"
+      >
+
+      <p id="undo-message" role="status" aria-live="polite" hidden>
+        Task deleted.
+        <button id="undo-button" type="button">Undo</button>
+      </p>
+
       <ul id="tasks" aria-label="My tasks"></ul>
+
       <div id="empty">
         <svg viewBox="0 0 84 74" width="84" height="74" aria-hidden="true">
           <ellipse cx="42" cy="67" rx="28" ry="4" fill="#e5dffc"/>

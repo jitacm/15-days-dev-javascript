@@ -1,4 +1,7 @@
-* { box-sizing: border-box; }
+
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -26,29 +29,76 @@ header {
   background: #f0edff;
 }
 
-h1, button, form, li, label { display: flex; align-items: center; }
-h1 { margin: 0; gap: 12px; font-size: 32px; letter-spacing: -1.2px; }
-p { margin: 6px 0 0; color: #59546e; }
-.landscape { position: absolute; right: 0; bottom: 0; width: 32%; }
-.content { padding: 32px; }
-form { gap: 10px; }
+h1,
+button,
+form,
+li,
+label {
+  display: flex;
+  align-items: center;
+}
 
-#title, button {
+h1 {
+  margin: 0;
+  gap: 12px;
+  font-size: 32px;
+  letter-spacing: -1.2px;
+}
+
+p {
+  margin: 6px 0 0;
+  color: #59546e;
+}
+
+.landscape {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 32%;
+}
+
+.content {
+  padding: 32px;
+}
+
+form {
+  gap: 10px;
+}
+
+#title,
+button {
   font: inherit;
   border-radius: 12px;
   min-height: 50px;
 }
 
-#title {
+#title,
+#search {
   min-width: 0;
-  flex: 1;
   padding: 0 15px;
   border: 1px solid #ccc8db;
   color: inherit;
+  background: white;
 }
 
-#title::placeholder { color: #706c80; }
-:focus-visible { outline: 3px solid #896fec; outline-offset: 3px; }
+#title {
+  flex: 1;
+}
+
+#search {
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+#title::placeholder,
+#search::placeholder {
+  color: #706c80;
+}
+
+:focus-visible {
+  outline: 3px solid #896fec;
+  outline-offset: 3px;
+}
 
 button {
   cursor: pointer;
@@ -62,17 +112,94 @@ button {
   transition: background-color .16s, color .16s;
 }
 
-button span { font-size: 23px; font-weight: 400; }
-button:hover { background: #4932ab; }
-h2 { font-size: 19px; margin: 30px 0 13px; }
-ul { margin: 0; padding: 0; }
-li { border: 1px solid #e6e3ef; border-radius: 12px; padding: 7px 9px 7px 15px; gap: 8px; }
-li + li { margin-top: 10px; }
-label { flex: 1; gap: 12px; min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
-input[type="checkbox"] { margin: 0; width: 20px; height: 20px; flex: none; accent-color: #6046ce; cursor: pointer; }
-input:checked + span { color: #716c82; text-decoration: line-through; }
-.delete { min-height: 44px; width: 44px; padding: 0; background: transparent; color: #716c82; }
-.delete:hover { color: #b32141; background: #fff0f3; }
+button span {
+  font-size: 23px;
+  font-weight: 400;
+}
+
+button:hover {
+  background: #4932ab;
+}
+
+h2 {
+  font-size: 19px;
+  margin: 30px 0 13px;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  border: 1px solid #e6e3ef;
+  border-radius: 12px;
+  padding: 7px 9px 7px 15px;
+  gap: 8px;
+}
+
+li + li {
+  margin-top: 10px;
+}
+
+label {
+  flex: 1;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+input[type="checkbox"] {
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: #6046ce;
+  cursor: pointer;
+}
+
+input:checked + span {
+  color: #716c82;
+  text-decoration: line-through;
+}
+
+.delete {
+  min-height: 44px;
+  width: 44px;
+  padding: 0;
+  background: transparent;
+  color: #716c82;
+}
+
+.delete:hover {
+  color: #b32141;
+  background: #fff0f3;
+}
+
+#undo-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid #d6cfed;
+  border-radius: 12px;
+  background: #faf9ff;
+  color: #30294a;
+}
+
+#undo-message[hidden] {
+  display: none;
+}
+
+#undo-button {
+  min-height: 36px;
+  padding: 0 14px;
+  background: #6046ce;
+  font-size: 14px;
+}
 
 #empty {
   padding: 28px 12px 36px;
@@ -84,12 +211,33 @@ input:checked + span { color: #716c82; text-decoration: line-through; }
   font-size: 15px;
 }
 
-#empty p { color: #30294a; font-weight: 650; margin: 4px 0; font-size: 18px; }
+#empty p {
+  color: #30294a;
+  font-weight: 650;
+  margin: 4px 0;
+  font-size: 18px;
+}
 
 @media (max-width: 540px) {
-  body { padding: 6vh 12px 24px; }
-  header, .content { padding: 20px; }
-  .landscape { display: none; }
-  form { flex-direction: column; align-items: stretch; }
-  h2 { margin-top: 22px; }
+  body {
+    padding: 6vh 12px 24px;
+  }
+
+  header,
+  .content {
+    padding: 20px;
+  }
+
+  .landscape {
+    display: none;
+  }
+
+  form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  h2 {
+    margin-top: 22px;
+  }
 }
