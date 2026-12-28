@@ -195,3 +195,44 @@ article p {
     font-size: 32px;
   }
 }
+/* SplitMate member rename feature */
+
+.member-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #daf8ec;
+  padding: 7px 10px;
+  border-radius: 12px;
+  max-width: 100%;
+}
+
+.member-chip span {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.rename-button,
+.cancel-button {
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+
+.rename-button {
+  background: #08745d;
+  color: white;
+}
+
+.cancel-button {
+  background: #e8eeee;
+  color: #123d36;
+}
+
+.member-chip input {
+  width: 130px;
+  padding: 6px 8px;
+  background: white;
+  border-radius: 7px;
+}
