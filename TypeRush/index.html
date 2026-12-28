@@ -1,51 +1,237 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TypeRush</title>
-    <link rel="icon" href="assets/favicon.svg" />
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="paragraphs.js"></script>
-    <script defer src="script.js"></script>
-  </head>
-  <body>
-    <main>
-      <header>
-        <h1>
-          <img width="38" height="38" src="assets/favicon.svg" alt="" />
-          TypeRush
-        </h1>
-        <small>Typing practice</small>
-      </header>
-      <div class="row heading">
-        <h2>One minute. Your pace.</h2>
-        <b id="timer">60s</b>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TypeRush - Typing Speed Test</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="paragraphs.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="header">
+  <a href="#" class="brand" id="brandHome">
+    <span class="brand-icon">⌨️</span>
+    <span><strong>TypeRush</strong><small>IMPROVE YOUR TYPING SPEED</small></span>
+  </a>
+
+  <div class="header-actions">
+    <button id="themeToggle" class="secondary">🌙 Dark Mode</button>
+
+    <div class="profile-wrap">
+      <button id="profileButton" class="profile-button" aria-label="Profile">
+        <span id="profileInitial">A</span>
+      </button>
+
+      <div id="profileMenu" class="profile-menu" hidden>
+        <div class="profile-heading" id="profileHeading">My Account</div>
+        <button id="loginButton">🔑 Login</button>
+        <button id="signupButton">👤 Sign Up</button>
+        <button id="progressButton">📊 See Your Progress</button>
+        <button id="logoutButton" hidden>↪ Logout</button>
       </div>
-      <p id="hint" role="status">
-        Start the test, then copy the passage. The clock starts with your first
-        character.
-      </p>
-      <section>
-        <small id="topic"></small>
-        <p id="passage"></p>
-      </section>
-      <textarea
-        id="entry"
-        rows="4"
-        aria-label="Type the passage"
-        disabled
-        placeholder="Your text goes here…"
-        spellcheck="false"
-        autocapitalize="off"
-        autocomplete="off"
-      ></textarea>
-      <section id="result" hidden aria-live="polite"></section>
-      <div class="row">
-        <button id="start">Start Test</button
-        ><button class="secondary" id="restart" hidden>Restart Test</button
-        ><button id="new" class="secondary">New Paragraph</button>
-      </div>
-    </main>
-  </body>
+    </div>
+  </div>
+</header>
+
+<!-- HOME -->
+<main id="homeScreen" class="screen">
+  <section class="hero">
+    <h1>Test Your Typing Skills</h1>
+    <p>Practice regularly. Type faster. Become more accurate.</p>
+  </section>
+
+  <section class="card">
+    <h2>Choose Difficulty</h2>
+    <select id="difficultySelect">
+      <option value="all">All Levels</option>
+      <option value="easy">Easy</option>
+      <option value="medium">Medium</option>
+      <option value="hard">Hard</option>
+    </select>
+  </section>
+
+  <section class="card daily-card">
+    <h2>🌟 Daily Typing Challenge</h2>
+    <p id="dailyDate"></p>
+    <p id="dailyTopic"></p>
+    <p id="dailyDescription">Complete today's special passage.</p>
+    <button id="dailyStart" class="primary">Start Daily Challenge</button>
+  </section>
+
+  <section class="card">
+    <h2>Choose Your Test</h2>
+    <div class="test-grid">
+      <button class="test-card" data-type="timed" data-duration="60">
+        <span>⏱️</span><strong>1 Minute Test</strong>
+        <small>Quick typing practice</small>
+      </button>
+      <button class="test-card" data-type="timed" data-duration="180">
+        <span>⌛</span><strong>3 Minute Test</strong>
+        <small>Improve consistency</small>
+      </button>
+      <button class="test-card" data-type="timed" data-duration="300">
+        <span>🏆</span><strong>5 Minute Test</strong>
+        <small>Challenge yourself</small>
+      </button>
+      <button class="test-card" data-type="page" data-duration="0">
+        <span>📄</span><strong>Page Test</strong>
+        <small>Complete the full passage</small>
+      </button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Frequently Asked Questions</h2>
+    <details>
+      <summary>How is WPM calculated?</summary>
+      <p>WPM uses the standard five-characters-per-word calculation.</p>
+    </details>
+    <details>
+      <summary>How is accuracy calculated?</summary>
+      <p>Accuracy is the percentage of correctly typed characters.</p>
+    </details>
+    <details>
+      <summary>Can I practice without a time limit?</summary>
+      <p>Yes. Select Page Test to complete the full passage.</p>
+    </details>
+  </section>
+</main>
+
+<!-- TYPING TEST -->
+<main id="testScreen" class="screen" hidden>
+  <div class="test-top">
+    <button id="homeButton" class="secondary">← Home</button>
+    <h1 id="testTitle">1 Minute Test</h1>
+  </div>
+
+  <section class="card">
+    <div class="test-toolbar">
+      <div><span class="muted">Time</span><h2 id="timer">60s</h2></div>
+      <button id="mode" class="secondary">Mode: Timed Test</button>
+    </div>
+
+    <div class="live-stats">
+      <div>WPM<strong id="liveWpm">0</strong></div>
+      <div>Accuracy<strong id="liveAccuracy">100%</strong></div>
+      <div>Errors<strong id="liveErrors">0</strong></div>
+    </div>
+
+    <p id="hint">Your first character starts the clock.</p>
+
+    <div class="paragraph-heading">
+      <div><span class="muted">Topic</span><h3 id="topic">Loading...</h3></div>
+      <select id="paragraphSelect"></select>
+    </div>
+
+    <div id="passage" class="passage"></div>
+
+    <textarea id="entry" placeholder="Start typing here..." disabled
+      spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+
+    <div id="result" class="result-grid" hidden></div>
+
+    <section id="testInsights" class="insights" hidden>
+      <h3>Typing Analysis</h3>
+      <div id="incorrectKeyList"></div>
+      <h3>Achievements Earned</h3>
+      <div id="earnedBadges"></div>
+    </section>
+
+    <div class="test-controls">
+      <button id="start" class="primary">Start Test</button>
+      <button id="restart" class="secondary" hidden>Restart Test</button>
+      <button id="new" class="secondary">Random Paragraph</button>
+    </div>
+  </section>
+</main>
+
+<!-- PROGRESS -->
+<main id="progressScreen" class="screen" hidden>
+  <div class="page-heading">
+    <button id="progressHomeButton" class="secondary">← Home</button>
+    <h1>Your Progress</h1>
+    <p>Track your typing improvement.</p>
+  </div>
+
+  <section class="stats-grid">
+    <div class="stat-card"><strong id="totalTests">0</strong><span>Tests Completed</span></div>
+    <div class="stat-card"><strong id="bestWpm">0</strong><span>Best WPM</span></div>
+    <div class="stat-card"><strong id="averageAccuracy">0%</strong><span>Average Accuracy</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Personal Bests</h2>
+    <div id="personalBestList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Achievement Badges</h2>
+    <div id="badgeCollection" class="badge-grid"></div>
+  </section>
+
+  <section class="card">
+    <h2>Recent Test History</h2>
+    <div id="historyList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Common Typing Mistakes</h2>
+    <div id="mistakeDashboard"></div>
+  </section>
+</main>
+
+<!-- LOGIN -->
+<main id="loginScreen" class="screen auth-screen" hidden>
+  <section class="auth-card">
+    <button class="secondary backHome">← Back</button>
+    <h1 class="auth-logo">TypeRush</h1>
+    <h2>Enter your login credentials</h2>
+
+    <form id="loginForm">
+      <label>Email:</label>
+      <input id="loginEmail" type="email" placeholder="Enter your email" required>
+      <label>Password:</label>
+      <input id="loginPassword" type="password" placeholder="Enter your password" required>
+      <button class="primary" type="submit">Submit</button>
+    </form>
+
+    <p class="auth-switch">Not registered? <button id="goSignup" class="text-button">Create an account</button></p>
+    <p id="loginMessage" class="auth-message"></p>
+    <p class="auth-note">Demo account system: accounts are stored only in this browser.</p>
+  </section>
+</main>
+
+<!-- SIGN UP -->
+<main id="signupScreen" class="screen auth-screen" hidden>
+  <section class="auth-card">
+    <button class="secondary backHome">← Back</button>
+    <h1 class="auth-logo">TypeRush</h1>
+    <h2>Create your account</h2>
+
+    <form id="signupForm">
+      <label>Username:</label>
+      <input id="signupName" type="text" placeholder="Enter your username" required>
+      <label>Email:</label>
+      <input id="signupEmail" type="email" placeholder="Enter your email" required>
+      <label>Password:</label>
+      <input id="signupPassword" type="password" minlength="8" placeholder="Create a password" required>
+      <label>Confirm Password:</label>
+      <input id="confirmPassword" type="password" minlength="8" placeholder="Confirm your password" required>
+      <button class="primary" type="submit">Create Account</button>
+    </form>
+
+    <p class="auth-switch">Already registered? <button id="goLogin" class="text-button">Login</button></p>
+    <p id="signupMessage" class="auth-message"></p>
+    <p class="auth-note">Demo account system: accounts are stored only in this browser.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>© 2026 TypeRush. Practice. Improve. Repeat.</p>
+</footer>
+
+</body>
 </html>
