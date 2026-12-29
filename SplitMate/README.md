@@ -89,8 +89,10 @@ A member has an integer ID and a name. The payer references that ID. The partici
 | `calculateTotalExpenses` | Sum the ledger in paise | None | Integer paise |
 | `calculateIndividualShares` | Allocate integer shares in membership order | `expense` | Array of shares |
 | `calculateBalances` | Combine payments and obligations | None | Array of member summaries |
+| `calculateSettlements` | Pair debtors with creditors to clear balances | None | Array of transfers in paise |
 | `renderExpenses` | Refresh history and the total | None | undefined |
 | `renderBalances` | Show signed amounts and shares | None | undefined |
+| `renderSettlements` | List suggested payments | None | undefined |
 | `resetGroup` | Clear forms and arrays after confirmation | None | undefined |
 
 ## Prerequisites
@@ -109,7 +111,8 @@ Use a current browser and an optional text editor. All application files are loc
 2. Enter an expense title and amount in rupees with up to two decimal places.
 3. Choose the person who paid the full amount and confirm the expense date. Press Add Expense.
 4. Read the transaction and compare the paid amount, share and signed balance for each person.
-5. Add later participants before their first shared purchase. Use Reset Group and confirm when the session is complete.
+5. Read Settle up to see who should pay whom.
+6. Add later participants before their first shared purchase. Use Reset Group and confirm when the session is complete.
 
 ## Application workflow
 
@@ -118,6 +121,8 @@ Add names → enter a purchase → capture the current group → distribute pais
 ## Core logic and calculations
 
 Divide 101 paise among three people and each receives 33 paise of cost with two left over. The first two participants take an extra paisa each, giving 34, 34 and 33. For Rahul paying ₹1,200 and Aman paying ₹600 among three people, the equal share is ₹600. Subtract share from paid to obtain +₹600, zero and −₹600 for Rahul, Aman and Priya. The signed total must be zero.
+
+Settle up sorts the people who owe money and the people who are owed by amount, then pairs the largest of each. Each suggested payment clears at least one person, so a group of n people never needs more than n − 1 payments. In the example above Priya pays Rahul ₹600. The list is a suggestion and does not record a payment.
 
 ## Input validation
 
@@ -155,6 +160,7 @@ Start with a clean test session. Exercise each scenario below at desktop width a
 | Split ₹1.01 three ways | shares total exactly 101 paise |
 | Add a fourth member | earlier shares stay unchanged |
 | Cancel group reset | all transactions remain |
+| Rahul pays ₹1,200 and Aman pays ₹600 with Priya in the group | Settle up shows only Priya pays Rahul ₹600.00 |
 
 When reporting a discrepancy, include member order, exact paise amounts and expected balances. Explain what happened and how it differed from the expected result.
 
