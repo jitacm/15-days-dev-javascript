@@ -147,6 +147,16 @@ button {
   width: 100%;
   margin: 10px 0;
 }
+.turns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 10px;
+}
+.turns button {
+  padding: 12px 6px;
+  font-size: 15px;
+  margin: 5px 0;
+}
 p {
   color: #c8c9da;
   font-size: 14px;

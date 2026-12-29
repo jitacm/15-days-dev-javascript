@@ -6,6 +6,7 @@
     <title>ImageLab</title>
     <link rel="icon" href="assets/favicon.svg" />
     <link rel="stylesheet" href="style.css" />
+    <script defer src="transform.js"></script>
     <script defer src="script.js"></script>
   </head>
   <body>
@@ -50,7 +51,18 @@
                 max="100"
                 value="0" /></label
             ><label><input id="gray" type="checkbox" /> Grayscale</label
-            ><button id="reset" class="secondary">Reset Image</button
+            >
+            <div class="turns" role="group" aria-label="Rotate and flip">
+              <button class="secondary" data-turn="left">Rotate left</button>
+              <button class="secondary" data-turn="right">Rotate right</button>
+              <button class="secondary" data-turn="horizontal">
+                Flip horizontal
+              </button>
+              <button class="secondary" data-turn="vertical">
+                Flip vertical
+              </button>
+            </div>
+            <button id="reset" class="secondary">Reset Image</button
             ><button id="download">Download PNG ↓</button>
           </fieldset>
         </aside>

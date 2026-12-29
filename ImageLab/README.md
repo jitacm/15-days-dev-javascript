@@ -53,6 +53,8 @@ ImageLab/
 ├── index.html
 ├── style.css
 ├── script.js
+├── transform.js
+├── tests/transform.test.js
 ├── assets/favicon.svg
 ├── README.md
 └── CONTRIBUTING.md
@@ -63,6 +65,8 @@ ImageLab/
 - [`index.html`](index.html) — Defines the page structure, visible instructions, controls and labels. Loads local scripts in order.
 - [`style.css`](style.css) — Keep the checkerboard behind transparent pixels. Responsive rules adjust spacing and typography.
 - [`script.js`](script.js) — Connects browser events to the application state and renders changes. Start with loadImage to trace the main interaction.
+- [`transform.js`](transform.js) — Rotates and flips pixel buffers without page code.
+- [`tests/transform.test.js`](tests/transform.test.js) — Automated checks for rotation and flipping.
 - [`assets/favicon.svg`](assets/favicon.svg) — Local vector mark used by the browser tab and heading.
 - [`README.md`](README.md) — Explains usage, current behavior and test expectations.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — Lists development ideas, review checks and the Git workflow.
@@ -89,9 +93,12 @@ This simplified pixel buffer describes an opaque brown pixel followed by a trans
 | `drawImageToCanvas` | Capture the original pixel buffer | `bitmap` | undefined |
 | `adjustBrightness` | Rebuild the frame from the source | None | undefined |
 | `applyGrayscale` | Compute rounded luminance | `r,g,b` | Integer intensity |
-| `resetImage` | Restore controls and pixels | None | undefined |
+| `transformPixels` | Rotate or flip a pixel buffer | `image,name` | New buffer with its size |
+| `turnImage` | Apply a turn and redraw | `event` | undefined |
+| `showFrame` | Match the canvas to a frame and paint it | `frame` | undefined |
+| `resetImage` | Restore controls, orientation and pixels | None | undefined |
 | `downloadImage` | Request a PNG blob and trigger download | None | undefined |
-| `updateImageInfo` | Show source details | `file` | undefined |
+| `updateImageInfo` | Show the file name, size and current dimensions | None | undefined |
 
 ## Prerequisites
 
@@ -108,8 +115,9 @@ Use a current browser and an optional text editor. All application files are loc
 1. Press Choose Image and select a supported local file. The file picker also works with a keyboard.
 2. Check the source panel for its filename, dimensions in pixels and original byte count.
 3. Move Brightness left to subtract intensity or right to add it. Enable Grayscale to remove color.
-4. Use Reset Image to restore the starting pixels. Choose Replace Image to work with a different file.
-5. Select Download PNG and check the saved copy at full size. The file on disk that you opened remains unchanged.
+4. Use the rotate and flip buttons to change the orientation. Brightness and Grayscale stay applied.
+5. Use Reset Image to restore the starting pixels and orientation. Choose Replace Image to work with a different file.
+6. Select Download PNG and check the saved copy at full size. The file on disk that you opened remains unchanged.
 
 ## Application workflow
 
@@ -118,6 +126,8 @@ Choose a file → check its type and size → decode → capture pixels → adju
 ## Core logic and calculations
 
 Grayscale uses the rounded sum of 0.299 times red, 0.587 times green and 0.114 times blue. For RGB values 100, 50 and 0 the result is 59. Adding 25 makes all three channels 84. Moving from 25 to 10 gives 69 because each change starts from the original. Alpha remains untouched. Values above 255 saturate and negative results become zero.
+
+A quarter turn swaps width and height. Turns move whole pixels, including alpha, so repeating one never loses quality. Colour changes are always applied to the turned pixels.
 
 ## Input validation
 
@@ -130,15 +140,13 @@ One frame is edited at a time. Large images require memory for several pixel buf
 ## Future enhancements
 
 - **Image resizing** — Specify target dimensions. Proportions remain consistent when locked.
-- **Image rotation** — Rotate in quarter turns. Portrait and landscape dimensions exchange correctly.
-- **Horizontal flipping** — Mirror each row. Left and right corners trade places.
-- **Vertical flipping** — Reverse row order. Top and bottom corners trade places.
+- **Image cropping** — Select a bounded rectangle. Export matches the selected source pixels.
 
 ## Contribution opportunities
 
 | Experience | Suggested work | How to check it |
 | --- | --- | --- |
-| Beginner | Mirror each row | Left and right corners trade places |
+| Beginner | Apply a sepia filter | Alpha values remain unchanged |
 | Intermediate | Specify target dimensions | Proportions remain consistent when locked |
 | Advanced | Select a bounded rectangle | Export matches the selected source pixels |
 
@@ -155,6 +163,10 @@ Start with a clean test session. Exercise each scenario below at desktop width a
 | Toggle grayscale | red, green and blue match |
 | Reset and download | the original resolution is retained |
 | Choose a damaged file | the editor displays a warning |
+| Rotate a 3 × 2 image right | the panel shows 2 × 3 and the top-left pixel moves to the top right |
+| Rotate, change brightness, then reset | the original orientation, size and colors return |
+
+Run `node --test` from this folder to check rotation and flipping. It needs Node.js 18 or newer and no packages.
 
 When reporting a discrepancy, include sample dimensions, format, slider position and expected pixel values. Explain what happened and how it differed from the expected result.
 
