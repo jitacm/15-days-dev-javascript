@@ -4,6 +4,9 @@ const get = (id) => document.getElementById(id);
 const canvas = get("canvas");
 const context = canvas.getContext("2d", { willReadFrequently: true });
 let original = null;
+// The source pixels after any turns, before colour adjustments.
+let turned = null;
+let source = null;
 function validateImage(file) {
   if (!["image/png", "image/jpeg", "image/webp"].includes(file.type))
     throw Error("Select a PNG, JPEG or WebP file.");
@@ -45,20 +48,20 @@ function drawImageToCanvas(bitmap) {
   context.drawImage(bitmap, 0, 0);
   original = context.getImageData(0, 0, canvas.width, canvas.height);
 }
-function updateImageInfo(file) {
+function updateImageInfo() {
   get("info").textContent =
-    file.name +
+    source.name +
     " · " +
     canvas.width +
     " × " +
     canvas.height +
     " px · " +
-    file.size.toLocaleString() +
+    source.size.toLocaleString() +
     " bytes";
 }
 function displayImage(bitmap, file) {
   drawImageToCanvas(bitmap);
-  updateImageInfo(file);
+  source = file;
   get("empty").hidden = true;
   canvas.hidden = false;
   get("choose").textContent = "Replace Image";
@@ -72,9 +75,9 @@ function adjustBrightness() {
   get("value").textContent = amount;
   // Always work from a fresh copy. Alpha is the fourth byte and stays untouched.
   const frame = new ImageData(
-    new Uint8ClampedArray(original.data),
-    canvas.width,
-    canvas.height,
+    new Uint8ClampedArray(turned.data),
+    turned.width,
+    turned.height,
   );
   const data = frame.data;
   const gray = get("gray").checked;
@@ -88,13 +91,26 @@ function adjustBrightness() {
     data[i + 1] += amount;
     data[i + 2] += amount;
   }
+  showFrame(frame);
+}
+function showFrame(frame) {
+  if (canvas.width !== frame.width || canvas.height !== frame.height) {
+    canvas.width = frame.width;
+    canvas.height = frame.height;
+  }
   context.putImageData(frame, 0, 0);
+  updateImageInfo();
+}
+function turnImage(event) {
+  turned = transformPixels(turned, event.currentTarget.dataset.turn);
+  adjustBrightness();
 }
 function resetImage() {
   get("brightness").value = 0;
   get("gray").checked = false;
   get("value").textContent = "0";
-  context.putImageData(original, 0, 0);
+  turned = original;
+  showFrame(original);
 }
 function downloadImage() {
   canvas.toBlob((blob) => {
@@ -113,5 +129,7 @@ get("choose").addEventListener("click", () => get("file").click());
 get("file").addEventListener("change", loadImage);
 get("brightness").addEventListener("input", adjustBrightness);
 get("gray").addEventListener("change", adjustBrightness);
+for (const button of document.querySelectorAll("[data-turn]"))
+  button.addEventListener("click", turnImage);
 get("reset").addEventListener("click", resetImage);
 get("download").addEventListener("click", downloadImage);
