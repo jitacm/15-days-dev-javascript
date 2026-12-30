@@ -3,16 +3,20 @@ import { active, desks } from "./counters.js";
 import { load } from "./storage.js";
 import { subscribe } from "./synchronization.js";
 import { clock } from "./utils.js";
+import { callOrder } from "./priority.js";
+const mark = (t) => (t.priority ? t.number + " ★" : t.number);
 function refresh() {
   try {
-    const rows = load().snapshot();
+    const rows = load().snapshot(),
+      next = callOrder(rows).slice(0, 6),
+      serving = desks.map((n) => active(rows, n));
     const grid = el(
       "div",
-      ...desks.map((n) =>
+      ...desks.map((n, i) =>
         el(
           "article",
-          "Counter " + n,
-          el("strong", active(rows, n)?.number || "—"),
+          "Counter " + n + (serving[i]?.priority ? " ★" : ""),
+          el("strong", serving[i]?.number || "—"),
         ),
       ),
     );
@@ -20,12 +24,10 @@ function refresh() {
     $("board").replaceChildren(
       grid,
       el("h2", "Up next"),
-      rows
-        .filter((t) => t.status === "WAITING")
-        .slice(0, 6)
-        .map((t) => t.number)
-        .join(" · ") || "No waiting tickets",
+      next.map(mark).join(" · ") || "No waiting tickets",
     );
+    if ([...serving, ...next].some((t) => t?.priority))
+      $("board").append(el("p", "★ Priority ticket"));
     clock();
   } catch (e) {
     report(e);

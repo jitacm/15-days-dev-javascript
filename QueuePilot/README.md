@@ -25,22 +25,22 @@ Give each arrival a durable identity even when daily numbering restarts. Preserv
 ## Existing features
 
 **Issue a ticket**  
-Choose General Enquiry, Document Verification or Fee Assistance. Generate token creates a waiting entry and displays the latest slip with its timestamp. Print ticket opens the system print dialog for that slip.
+Choose General Enquiry, Document Verification or Fee Assistance. Tick Priority service for an elderly visitor, a visitor with a disability or an expectant parent. Generate token creates a waiting entry and displays the latest slip with its timestamp. The option clears after each ticket. Print ticket opens the system print dialog for that slip.
 
 **Call customers**  
-Three independent counters share the same line. A free desk offers Call Next when work is waiting. Each active card displays its ticket, category and elapsed service time.
+Three independent counters share the same line. A free desk offers Call Next when work is waiting. Priority tickets are called first. After two priority calls in a row, the next call goes to a regular customer if one is waiting. Each active card displays its ticket, category and elapsed service time.
 
 **Handle absence**  
-Skip releases the counter. The waiting list retains the arrival timestamp and status. Recall puts a skipped customer behind current waiting customers. Elapsed time runs from initial arrival.
+Skip releases the counter. The waiting list retains the arrival timestamp and status. Recall puts a skipped customer behind the current waiting customers of the same group. Elapsed time runs from initial arrival.
 
 **Finish service**  
 Complete records the end time. The history lists the most recent finishes first, including desk and duration. Completed tickets cannot be called again.
 
 **Read the dashboard**  
-Generated and completed counts use today's local date. Waiting and serving show the current backlog. Mean service and next ticket wait use completed services since reset. Need history means there is no completed sample.
+Generated and completed counts use today's local date. Waiting and serving show the current backlog. Mean service and the two wait estimates, one for a new regular ticket and one for a new priority ticket, use completed services since reset. Need history means there is no completed sample.
 
 **Run a public screen**  
-Public Display opens display.html. It shows the clock, three assignments and up to six upcoming tickets. Reset daily queue asks for confirmation before clearing the entire ledger, including unfinished work.
+Public Display opens display.html. It shows the clock, three assignments and up to six upcoming tickets in call order. A star marks priority tickets. Reset daily queue asks for confirmation before clearing the entire ledger, including unfinished work.
 
 ## Technology stack
 
@@ -52,7 +52,7 @@ Public Display opens display.html. It shows the clock, three assignments and up 
 
 ## Core JavaScript concepts
 
-FIFO means the earliest eligible record is removed first. A class encapsulates the ledger in a private field. Its methods constrain transitions and snapshot returns a deep copy. A closure in a counter button retains the ticket ID it was rendered for. The local CustomEvent updates the writing tab, while a BroadcastChannel message and storage events tell peers to reload committed data.
+FIFO means the earliest eligible record is removed first. It applies within the priority group and within the regular group. A class encapsulates the ledger in a private field. Its methods constrain transitions and snapshot returns a deep copy. A closure in a counter button retains the ticket ID it was rendered for. The local CustomEvent updates the writing tab, while a BroadcastChannel message and storage events tell peers to reload committed data.
 
 The following example uses the module bindings described below. The final expression shows the expected result.
 
@@ -101,6 +101,7 @@ QueuePilot/
 │   ├── app.js
 │   ├── counters.js
 │   ├── display.js
+│   ├── priority.js
 │   ├── queue.js
 │   ├── statistics.js
 │   ├── storage.js
@@ -124,6 +125,7 @@ The entry page loads `js/app.js`. CSS variables define the palette, style rules 
 - [`app.js`](js/app.js) — Coordinate operator actions.
 - [`counters.js`](js/counters.js) — Map desks to active tickets.
 - [`display.js`](js/display.js) — Refresh public assignments.
+- [`priority.js`](js/priority.js) — Decide the call order.
 - [`queue.js`](js/queue.js) — Enforce ticket state transitions.
 - [`statistics.js`](js/statistics.js) — Estimate wait and service times.
 - [`storage.js`](js/storage.js) — Read and write the ledger.
@@ -136,16 +138,17 @@ The entry page loads `js/app.js`. CSS variables define the palette, style rules 
 ## Data structures
 
 ```json
-[{"id":"demo-id","number":"A001","category":"General Enquiry","created":1000,"counter":2,"status":"SERVING","start":2000,"end":null}]
+[{"id":"demo-id","number":"A001","category":"General Enquiry","priority":false,"created":1000,"counter":2,"status":"SERVING","start":2000,"end":null,"call":1,"run":0}]
 ```
 
-An array preserves arrival order. IDs are UUIDs in the running app. Numeric times are milliseconds from the Unix epoch. WAITING becomes SERVING when called. SERVING becomes COMPLETED or SKIPPED. Only SKIPPED can return to WAITING.
+An array preserves arrival order. `call` numbers each call in sequence. `run` counts the priority calls in a row up to and including that call. Both stay after a recall, so skipping a ticket does not restart the count. Ledgers saved without `priority`, `call` and `run` still open, and their tickets are regular. IDs are UUIDs in the running app. Numeric times are milliseconds from the Unix epoch. WAITING becomes SERVING when called. SERVING becomes COMPLETED or SKIPPED. Only SKIPPED can return to WAITING.
 
 ## Core functions
 
 | Name | Source | Parameters | Return | Responsibility |
 | --- | --- | --- | --- | --- |
-| `ServiceQueue.enqueue` | [`queue.js`](js/queue.js) | category, now | Ticket | Append the next number |
+| `callOrder` | [`priority.js`](js/priority.js) | rows | Tickets | List waiting tickets in call order |
+| `ServiceQueue.enqueue` | [`queue.js`](js/queue.js) | category, now, priority | Ticket | Append the next number |
 | `ServiceQueue.dequeue` | [`queue.js`](js/queue.js) | counter, now | Ticket | Serve the first eligible visitor |
 | `ServiceQueue.peek` | [`queue.js`](js/queue.js) | none | Ticket or undefined | Inspect the head |
 | `ServiceQueue.recallToken` | [`queue.js`](js/queue.js) | id | undefined | Move an absent visitor to the tail |
@@ -154,7 +157,18 @@ An array preserves arrival order. IDs are UUIDs in the running app. Numeric time
 
 ## Algorithms and business logic
 
-Set idle desk loads to zero and busy loads to their remaining estimated time. Allocate each waiting customer to the least loaded desk. The smallest final load estimates the delay for a new visitor. With three idle desks, three waiting customers and a two-minute mean, the next arrival waits about two minutes. A service running beyond the mean contributes zero remaining time, so treat the estimate as approximate.
+The next ticket is chosen from the heads of two groups. The waiting list and the public board use the same function as Call Next, so they show the real order.
+
+```text
+if a regular ticket waits and (no priority ticket waits or run >= 2)
+    call the first regular ticket and set run to 0
+else
+    call the first priority ticket and add 1 to run
+```
+
+With A001 and A002 regular and A003 to A005 priority, the order is A003, A004, A001, A005, A002. The limit is `maxPriorityRun` in `js/priority.js`.
+
+Set idle desk loads to zero and busy loads to their remaining estimated time. Allocate each waiting customer to the least loaded desk. The smallest final load estimates the delay for a new regular visitor. The priority estimate counts only the tickets that would be called before a new priority ticket. Later priority arrivals can make a regular visitor wait longer than the estimate. With three idle desks, three waiting customers and a two-minute mean, the next arrival waits about two minutes. A service running beyond the mean contributes zero remaining time, so treat the estimate as approximate.
 
 ```text
 for each waiting ticket
@@ -203,7 +217,7 @@ At an admissions desk, two staff members call A001 and A002. A003 remains waitin
 
 ## Testing
 
-Open [the browser runner](tests/index.html) from Live Server. The test module imports application functions and passes cases to `testRunner.js`. Wait for the summary, compare expected and actual values, then reload to rerun. The runner contains eleven checks. The following manual scenarios cover additional interactions. Use disposable local data for destructive checks.
+Open [the browser runner](tests/index.html) from Live Server. The test module imports application functions and passes cases to `testRunner.js`. Wait for the summary, compare expected and actual values, then reload to rerun. The runner contains 23 checks. The following manual scenarios cover additional interactions. Use disposable local data for destructive checks.
 
 | ID | Check | Input or action | Expected behavior |
 | --- | --- | --- | --- |
@@ -222,6 +236,8 @@ Open [the browser runner](tests/index.html) from Live Server. The test module im
 | 13 | Cancel reset | Dismiss confirmation | History remains |
 | 14 | Reset | Confirm reset | No waiting or active tickets |
 | 15 | New ledger | Generate after reset | A001 starts a fresh sequence |
+| 16 | Priority order | Issue two regular tickets, then three with Priority service | List and board show A003, A004, A001, A005, A002 |
+| 17 | Option clears | Generate a priority ticket | Priority service is no longer ticked |
 
 ## Troubleshooting
 

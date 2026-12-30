@@ -1,6 +1,13 @@
 import { token, services } from "./token.js";
 import { active, desks } from "./counters.js";
-/** The order of records determines FIFO order. Recall moves a record to the tail. */
+import { callOrder, lastCall, nextRun } from "./priority.js";
+/** Ledgers saved before priority tickets existed have none of these fields. */
+const validPriority = (t) =>
+  [undefined, true, false].includes(t.priority) &&
+  (t.call == null || (Number.isInteger(t.call) && t.call > 0)) &&
+  ((t.run === undefined && t.call == null) ||
+    (Number.isInteger(t.run) && t.run >= 0));
+/** Record order gives FIFO order within each group. Recall moves a record to the tail. */
 export class ServiceQueue {
   #rows;
   constructor(rows = []) {
@@ -13,6 +20,7 @@ export class ServiceQueue {
           !["WAITING", "SKIPPED", "COMPLETED", "SERVING"].includes(t.status) ||
           !Number.isFinite(t.created) ||
           !/^A\d+$/.test(t.number) ||
+          !validPriority(t) ||
           (t.status === "SERVING" && !desks.includes(t.counter)),
       ) ||
       new Set(rows.map((t) => t.id)).size !== rows.length ||
@@ -28,23 +36,27 @@ export class ServiceQueue {
     return this.#rows.filter((t) => t.status === "WAITING").length;
   }
   peek() {
-    return this.#rows.find((t) => t.status === "WAITING");
+    return callOrder(this.#rows)[0];
   }
   isEmpty() {
     return !this.peek();
   }
-  enqueue(category, now = Date.now()) {
-    const t = token(category, this.#rows.length + 1, now);
+  enqueue(category, now = Date.now(), priority = false) {
+    const t = token(category, this.#rows.length + 1, now, priority);
     this.#rows.push(t);
     return t;
   }
   dequeue(n, now = Date.now()) {
     if (!desks.includes(n) || active(this.#rows, n) || this.isEmpty())
       throw Error("Select a free counter with a waiting customer.");
-    return Object.assign(this.peek(), {
+    const t = this.peek(),
+      last = lastCall(this.#rows);
+    return Object.assign(t, {
       status: "SERVING",
       counter: n,
       start: now,
+      call: last.call + 1,
+      run: nextRun(t, last.run),
     });
   }
   #stop(id, status, now) {
@@ -59,6 +71,7 @@ export class ServiceQueue {
   skipToken(id) {
     this.#stop(id, "SKIPPED", Date.now());
   }
+  /** Return an absent customer to the tail. The call number and run stay, so the fairness rule still counts that call. */
   recallToken(id) {
     const i = this.#rows.findIndex(
       (t) => t.id === id && t.status === "SKIPPED",

@@ -1,6 +1,7 @@
 import { $, el, stats, table, action } from "./view.js";
 import { active, desks } from "./counters.js";
 import { metrics } from "./statistics.js";
+import { callOrder, serviceLabel } from "./priority.js";
 import { stamp, duration, clock } from "./utils.js";
 function elapsed(t) {
   const s = el("span");
@@ -22,6 +23,7 @@ export function render(rows, update) {
     ).length,
     "Mean service": duration(m.mean),
     "Next ticket wait": duration(m.estimate),
+    "Next priority wait": duration(m.priorityEstimate),
   });
   const last = rows.find((t) => Number(t.number.slice(1)) === rows.length);
   $("slip").replaceChildren();
@@ -29,7 +31,7 @@ export function render(rows, update) {
     $("slip").append(
       "Latest ticket",
       el("strong", last.number),
-      last.category,
+      serviceLabel(last),
       el("small", new Date(last.created).toLocaleString()),
       action("Print ticket", () => print()),
     );
@@ -44,7 +46,7 @@ export function render(rows, update) {
       card.className = "card";
       if (t)
         card.append(
-          t.category,
+          serviceLabel(t),
           el("div", elapsed(t.start)),
           action("Complete", () => update((q) => q.completeService(t.id))),
           action("Skip", () => update((q) => q.skipToken(t.id))),
@@ -55,7 +57,10 @@ export function render(rows, update) {
       return card;
     }),
   );
-  const line = rows.filter((t) => ["WAITING", "SKIPPED"].includes(t.status));
+  const line = [
+    ...callOrder(rows),
+    ...rows.filter((t) => t.status === "SKIPPED"),
+  ];
   $("none").hidden = !!line.length;
   $("waiting").replaceChildren(
     ...(line.length
@@ -64,7 +69,7 @@ export function render(rows, update) {
             ["Token", "Service", "Arrival", "Elapsed", "Status", "Action"],
             line.map((t) => [
               t.number,
-              t.category,
+              serviceLabel(t),
               stamp(t.created),
               elapsed(t.created),
               t.status,
@@ -85,7 +90,7 @@ export function render(rows, update) {
             .sort((a, b) => b.end - a.end)
             .map((t) => [
               t.number,
-              t.category,
+              serviceLabel(t),
               t.counter,
               stamp(t.end),
               duration(t.end - t.start),

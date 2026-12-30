@@ -9,8 +9,10 @@ async function update(change) {
   try {
     report();
     await commit(change);
+    return true;
   } catch (e) {
     report(e);
+    return false;
   }
 }
 function refresh() {
@@ -20,9 +22,12 @@ function refresh() {
     report(e);
   }
 }
-$("generate").onclick = () => {
-  const service = $("category").value;
-  update((q) => q.enqueue(service));
+$("generate").onclick = async () => {
+  const service = $("category").value,
+    priority = $("priority").checked;
+  // Clear the option after use so the next visitor is regular by default.
+  if (await update((q) => q.enqueue(service, Date.now(), priority)))
+    $("priority").checked = false;
 };
 $("reset").onclick = () => {
   if (confirm("Remove all tickets and history and restart numbering?"))
