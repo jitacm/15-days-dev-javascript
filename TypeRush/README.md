@@ -33,6 +33,14 @@ The deferred data script loads before the event listeners. Starting enables the 
 
 The following actions describe what the current interface supports. Ideas under [Future enhancements](#future-enhancements) are proposals.
 
+While typing, a line under the input shows live WPM (after the first second) and accuracy. Matching characters in the passage turn green, and mistakes are highlighted in red with an underline. Correcting a mistake removes its mark.
+
+Choose a test length of 30, 60 or 120 seconds before the clock starts. References to one minute below describe the default.
+
+The best WPM for each length is saved in the browser. A round needs at least 90% accuracy and 10 seconds of typing to set it. Pasted rounds do not count.
+
+After a round, **Keys to practise** lists up to three characters that were mistyped most, including mistakes corrected before the end.
+
 ## Technology stack
 
 | Technology | Responsibility |
@@ -165,4 +173,4 @@ Target current Chrome, Edge, Firefox and Safari releases. Mobile keyboards may a
 
 ## Data privacy and responsible usage
 
-Typed text stays in page memory. Practice using the supplied passages. A shared screen may expose whatever is in the input field.
+Typed text stays in page memory. Only the best WPM values are saved in the browser. Practice using the supplied passages. A shared screen may expose whatever is in the input field.

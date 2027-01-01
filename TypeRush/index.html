@@ -19,9 +19,16 @@
         <small>Typing practice</small>
       </header>
       <div class="row heading">
-        <h2>One minute. Your pace.</h2>
+        <h2>Your time. Your pace.</h2>
         <b id="timer">60s</b>
       </div>
+      <label for="duration">Test length</label>
+      <select id="duration">
+        <option value="30">30 seconds</option>
+        <option value="60" selected>60 seconds</option>
+        <option value="120">120 seconds</option>
+      </select>
+      <p id="best"></p>
       <p id="hint" role="status">
         Start the test, then copy the passage. The clock starts with your first
         character.
@@ -40,6 +47,8 @@
         autocapitalize="off"
         autocomplete="off"
       ></textarea>
+      <p id="live"></p>
+      <p id="practice" hidden></p>
       <section id="result" hidden aria-live="polite"></section>
       <div class="row">
         <button id="start">Start Test</button

@@ -149,6 +149,24 @@ textarea {
 textarea {
   margin: 0 0 18px;
 }
+label {
+  margin: 16px 0 6px;
+}
+select {
+  width: auto;
+  margin-bottom: 14px;
+}
+#live,
+#best {
+  margin-bottom: 10px;
+}
+#practice {
+  margin-top: 16px;
+  color: #ff9d9d;
+}
+select option {
+  color: #101722;
+}
 #result {
   display: flex;
   flex-wrap: wrap;
@@ -157,4 +175,13 @@ textarea {
 }
 #result span {
   display: grid;
+}
+#passage .correct {
+  color: #72eab0;
+}
+/* The underline and background keep mistakes visible without relying on colour. */
+#passage .wrong {
+  color: #ff9d9d;
+  background: #5a262b;
+  text-decoration: underline;
 }
