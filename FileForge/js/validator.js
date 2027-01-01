@@ -2,7 +2,7 @@ export function valid(name) {
   return (
     !!name.trim() &&
     name.length <= 255 &&
-    !/[<>:"/\\|?*\x00-\x1f]|[. ]$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(
+    !/[<>:"/\\|?*\x00-\x1f]|[. ]$|^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(\.|$)/i.test(
       name,
     )
   );

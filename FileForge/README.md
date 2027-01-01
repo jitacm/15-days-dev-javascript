@@ -210,7 +210,7 @@ At a campus festival, three camera cards contribute IMG_1023.jpg through IMG_102
 
 ## Testing
 
-Open [the browser runner](tests/index.html) from Live Server. The test module imports application functions and passes cases to `testRunner.js`. Wait for the summary, compare expected and actual values, then reload to rerun. The runner contains eleven checks. The following manual scenarios cover additional interactions. Use disposable local data for destructive checks.
+Open [the browser runner](tests/index.html) from Live Server. The test module imports application functions and passes cases to `testRunner.js`. Wait for the summary, compare expected and actual values, then reload to rerun. The runner contains sixteen checks. The following manual scenarios cover additional interactions. Use disposable local data for destructive checks.
 
 | ID | Check | Input or action | Expected behavior |
 | --- | --- | --- | --- |
@@ -229,6 +229,9 @@ Open [the browser runner](tests/index.html) from Live Server. The test module im
 | 13 | Size guard | Select 33 MiB file | Limit message and no digest |
 | 14 | Copy | Download unique renamed text | Original and copy contain identical bytes |
 | 15 | Remove | Remove then clear remaining rows | Totals reach zero |
+| 16 | Reserved device name | Rename to COM9.txt | Invalid name; download blocked |
+| 17 | Superscript device alias | Rename to COM¹.txt or LPT³.log | Invalid name; download blocked |
+| 18 | Non-reserved COM0 name | Rename to COM0.txt | Name remains valid |
 
 ## Troubleshooting
 
