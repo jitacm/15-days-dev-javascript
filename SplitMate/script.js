@@ -66,7 +66,8 @@ function addExpense(event) {
     return;
   }
   expenses.push({
-    id: expenses.length + 1,
+    // Based on the last ID so a deleted expense never causes a duplicate.
+    id: (expenses.at(-1)?.id ?? 0) + 1,
     title,
     amountPaise,
     paidBy,
@@ -107,12 +108,20 @@ function line(parent, title, value, detail, tone = "") {
   info.textContent = detail;
   row.append(strong, amount, info);
   get(parent).append(row);
+  return row;
+}
+function deleteExpense(id) {
+  const expense = expenses.find((item) => item.id === id);
+  if (!expense || !confirm('Delete the expense "' + expense.title + '"?')) return;
+  expenses = expenses.filter((item) => item.id !== id);
+  renderExpenses();
+  renderBalances();
 }
 function renderExpenses() {
   get("total").textContent = money(calculateTotalExpenses());
   get("history").textContent = expenses.length ? "" : "No shared expenses yet.";
   for (const item of expenses) {
-    line(
+    const row = line(
       "history",
       item.title,
       money(item.amountPaise),
@@ -123,6 +132,13 @@ function renderExpenses() {
         item.participantIds.length +
         " people",
     );
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "secondary";
+    remove.textContent = "Delete";
+    remove.setAttribute("aria-label", "Delete expense " + item.title);
+    remove.onclick = () => deleteExpense(item.id);
+    row.append(remove);
   }
 }
 function renderBalances() {
