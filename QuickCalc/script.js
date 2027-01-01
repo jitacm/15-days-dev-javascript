@@ -1,11 +1,65 @@
 const display = document.querySelector('output');
-const buttons = document.querySelectorAll('button');
+const buttons = document.querySelectorAll('.keypad button');
+const historyList = document.querySelector('#history-list');
+const historyEmpty = document.querySelector('#history-empty');
+const clearHistoryButton = document.querySelector('#clear-history');
+const historyKey = 'quickcalc-history';
+const historyLimit = 5;
+let calculations = loadHistory();
 
 let currentInput = '0';
 let previousInput = '';
 let operator = '';
 let showingResult = false;
 let hasError = false;
+
+function loadHistory() {
+  // Storage can be blocked or hold bad data, so fall back to an empty list.
+  try {
+    const saved = JSON.parse(localStorage.getItem(historyKey));
+    if (!Array.isArray(saved)) return [];
+    return saved
+      .filter(item => item && typeof item.text === 'string' && typeof item.result === 'string')
+      .slice(0, historyLimit);
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory() {
+  try {
+    localStorage.setItem(historyKey, JSON.stringify(calculations));
+  } catch {
+    // The history still works until the page is closed.
+  }
+}
+
+function renderHistory() {
+  historyList.replaceChildren();
+  historyEmpty.hidden = calculations.length > 0;
+  clearHistoryButton.hidden = calculations.length === 0;
+
+  for (const item of calculations) {
+    const row = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = item.text;
+    button.addEventListener('click', function () {
+      reuseResult(item.result);
+    });
+    row.append(button);
+    historyList.append(row);
+  }
+}
+
+function reuseResult(result) {
+  if (hasError || !operator) reset();
+  currentInput = result;
+  showingResult = !operator;
+  updateDisplay();
+  // Move to = so that the next Enter calculates.
+  document.querySelector('#equals').focus();
+}
 
 function reset() {
   currentInput = '0';
@@ -37,6 +91,17 @@ function enterDigit(key) {
   } else {
     currentInput += key;
   }
+}
+
+function deleteDigit() {
+  // Results are final, and there may be no second number to edit yet.
+  if (showingResult || currentInput === '') return;
+
+  // With an operator pending, removing every digit waits for a new number.
+  const rest = currentInput.slice(0, -1);
+  // A reused negative result must not leave just a minus sign behind.
+  const usable = rest !== '' && Number.isFinite(Number(rest));
+  currentInput = usable ? rest : (operator ? '' : '0');
 }
 
 function showError(message) {
@@ -83,7 +148,12 @@ function calculate() {
   }
 
   // Remove small rounding artefacts from everyday decimal calculations.
-  currentInput = String(Number.isInteger(result) ? result : Number(result.toPrecision(15)));
+  const answer = String(Number.isInteger(result) ? result : Number(result.toPrecision(15)));
+  calculations.unshift({ text: `${previousInput} ${operator} ${currentInput} = ${answer}`, result: answer });
+  calculations = calculations.slice(0, historyLimit);
+  saveHistory();
+  renderHistory();
+  currentInput = answer;
   previousInput = '';
   operator = '';
   showingResult = true;
@@ -113,6 +183,8 @@ function handleButton(event) {
     reset();
   } else if (hasError) {
     return;
+  } else if (key === '⌫') {
+    deleteDigit();
   } else if (key === '=') {
     calculate();
   } else if (button.classList.contains('operator')) {
@@ -126,3 +198,37 @@ function handleButton(event) {
 for (const button of buttons) {
   button.addEventListener('click', handleButton);
 }
+
+clearHistoryButton.addEventListener('click', function () {
+  calculations = [];
+  saveHistory();
+  renderHistory();
+});
+
+renderHistory();
+
+// Keyboard keys that are written differently from their button labels.
+const keyAliases = {
+  '-': '−',
+  '*': '×',
+  '/': '÷',
+  Enter: '=',
+  Escape: 'AC',
+  Backspace: '⌫'
+};
+
+document.addEventListener('keydown', function (event) {
+  // Leave browser shortcuts such as Ctrl + - (zoom) alone.
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+  const key = keyAliases[event.key] || event.key;
+  const button = Array.from(buttons).find(item => item.textContent === key);
+  if (!button) return;
+
+  // Let Enter activate the history buttons as usual.
+  if (event.key === 'Enter' && event.target.closest('.history')) return;
+
+  // Stops Enter from also pressing a focused button, and / from opening search.
+  event.preventDefault();
+  button.click();
+});
