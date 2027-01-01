@@ -35,6 +35,7 @@ Develop a to-do list application that allows users to add, complete and delete d
 - A dynamic list with a message when the list is empty.
 - A checkbox for each task that applies or removes a strike-through.
 - A delete button that removes only the selected task.
+- **All**, **Active** and **Completed** filters, each showing a live task count.
 
 ## Project Structure
 
