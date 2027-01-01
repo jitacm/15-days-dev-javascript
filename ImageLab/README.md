@@ -2,170 +2,62 @@
 
 **JIT ACM · 15 Days Dev Challenge 2026 · JavaScript**
 
-## Table of contents
-
-[Overview](#project-overview) · [Features](#existing-features) · [Source files](#project-directory-structure) · [Functions](#core-functions) · [Setup](#how-to-run-locally) · [Usage](#user-instructions) · [Logic](#core-logic-and-calculations) · [Testing](#testing-guidelines) · [Contributing](#contribution-guidelines)
-
 ## Project overview
-
-A student preparing a report may need a brighter photograph or a grayscale diagram without sending the file to an online service. ImageLab works directly on decoded pixels in a browser tab. Its canvas preview scales to the available space while the exported PNG retains the source dimensions. A transparent logo can therefore be checked against the tiled workspace before download.
-
-## Problem statement
-
-Users frequently require simple image editing operations such as adjusting brightness, applying filters and changing image appearance.
-
-Many image editing applications require installation, internet connectivity or uploading personal images to external servers.
-
-Develop a lightweight browser-based image editor that allows users to perform basic image editing operations locally using JavaScript and the HTML5 Canvas API.
-
-## Project objectives
-
-- Keep image processing local.
-- Validate file types and dimensions.
-- Distinguish display size from pixel resolution.
-- Apply predictable brightness changes.
-- Preserve transparent regions through edits.
-- Restore the original without reopening the file.
+ImageLab is a lightweight browser-based image editor. It works with local image files using JavaScript and the HTML5 Canvas API, so images do not need to be uploaded to an external service.
 
 ## Existing features
+- Open PNG, JPEG and WebP images (up to 10 MiB).
+- Adjust brightness with a slider.
+- Apply grayscale or a warm sepia color effect.
+- Reset all adjustments to the original image.
+- Download the edited image as a PNG.
+- Preserve source pixel dimensions and transparent alpha values during color adjustments.
 
-During decoding the toolbar is inactive. A successful selection creates a fresh source snapshot using getImageData. Adjustments copy that snapshot into a working frame and putImageData paints it. Download uses the backing canvas. The temporary download URL is revoked after a short delay and the decoded bitmap is closed once the pixels have been copied.
-
-The following actions describe what the current interface supports. Ideas under [Future enhancements](#future-enhancements) are proposals.
+Grayscale and Sepia are alternative color effects: enabling one turns the other off. Brightness is applied after the selected color effect. Every adjustment starts from the original pixels, so moving a slider back to zero does not accumulate changes.
 
 ## Technology stack
-
 | Technology | Responsibility |
 | --- | --- |
-| HTML5 | Provides semantic controls and the document structure for keyboard and pointer input. |
-| CSS3 | Adapts the layout to the viewport using flexible sizes and local styles. |
-| Vanilla JavaScript | Handles events, updates variables and coordinates the functions described below. |
-| File API and Canvas 2D | Decode local files, inspect dimensions, manipulate RGBA bytes and encode the result as PNG. |
-
-## JavaScript concepts covered
-
-An asynchronous bitmap decode lets the browser read local image data. The canvas context draws the bitmap and returns ImageData. A loop steps through a clamped byte array four entries at a time. Channels are red, green, blue and alpha in that order. Clamping keeps calculated values inside the supported range.
-
-## Project directory structure
-
-```text
-ImageLab/
-├── index.html
-├── style.css
-├── script.js
-├── assets/favicon.svg
-├── README.md
-└── CONTRIBUTING.md
-```
-
-## File descriptions
-
-- [`index.html`](index.html) — Defines the page structure, visible instructions, controls and labels. Loads local scripts in order.
-- [`style.css`](style.css) — Keep the checkerboard behind transparent pixels. Responsive rules adjust spacing and typography.
-- [`script.js`](script.js) — Connects browser events to the application state and renders changes. Start with loadImage to trace the main interaction.
-- [`assets/favicon.svg`](assets/favicon.svg) — Local vector mark used by the browser tab and heading.
-- [`README.md`](README.md) — Explains usage, current behavior and test expectations.
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — Lists development ideas, review checks and the Git workflow.
-
-## Application architecture
-
-The browser builds the HTML document and applies the local stylesheet. Deferred scripts attach listeners after the controls exist. To follow an action in the debugger, find its element ID in `index.html`, locate the corresponding listener in `script.js` and step through the function it calls. For example, place a breakpoint inside `loadImage` and inspect the state before the next render.
-
-## Data structures
-
-```js
-{ width: 2, height: 1, data: new Uint8ClampedArray([100, 50, 0, 255, 0, 0, 0, 0]) }
-```
-
-This simplified pixel buffer describes an opaque brown pixel followed by a transparent one. Width and height refer to the backing canvas. The display size can be smaller because CSS fits the preview to the available space.
-
-## Core functions
-
-| Function | Responsibility | Parameters | Returns |
-| --- | --- | --- | --- |
-| `loadImage` | Decode a selected file and release its bitmap | None | Promise |
-| `validateImage` | Check type and byte size or throw an error | `file` | undefined |
-| `displayImage` | Show a decoded source and reset controls | `bitmap,file` | undefined |
-| `drawImageToCanvas` | Capture the original pixel buffer | `bitmap` | undefined |
-| `adjustBrightness` | Rebuild the frame from the source | None | undefined |
-| `applyGrayscale` | Compute rounded luminance | `r,g,b` | Integer intensity |
-| `resetImage` | Restore controls and pixels | None | undefined |
-| `downloadImage` | Request a PNG blob and trigger download | None | undefined |
-| `updateImageInfo` | Show source details | `file` | undefined |
-
-## Prerequisites
-
-Use a current browser and an optional text editor. All application files are local. No packages, credentials or backend setup are required.
+| HTML5 | Semantic controls and document structure |
+| CSS3 | Responsive layout and local styling |
+| Vanilla JavaScript | Image loading, pixel processing and interactions |
+| File API and Canvas 2D | Decode local images, edit RGBA pixels and export PNG |
 
 ## How to run locally
-
-1. Open the `ImageLab` directory in a file browser.
-2. Open [index.html](index.html) in your browser. Keep the other files at their relative paths.
-3. Alternatively, open the folder in VS Code and launch `index.html` with Live Server. Use the same address when comparing repeated visits.
+1. Open the ImageLab directory.
+2. Open [index.html](index.html) in a current browser, or use VS Code with Live Server.
+3. Choose a local PNG, JPEG or WebP image and use the adjustment controls.
+No packages or backend setup are required.
 
 ## User instructions
+1. Select **Choose Image** and open a supported image.
+2. Move the **Brightness** slider to lighten or darken the image.
+3. Select **Grayscale** for neutral tones or **Sepia** for a warm, vintage look.
+4. Select **Reset Image** to restore the original pixels and clear all adjustments.
+5. Select **Download PNG** to save the edited result.
 
-1. Press Choose Image and select a supported local file. The file picker also works with a keyboard.
-2. Check the source panel for its filename, dimensions in pixels and original byte count.
-3. Move Brightness left to subtract intensity or right to add it. Enable Grayscale to remove color.
-4. Use Reset Image to restore the starting pixels. Choose Replace Image to work with a different file.
-5. Select Download PNG and check the saved copy at full size. The file on disk that you opened remains unchanged.
+## Sepia calculation
+For each pixel, the sepia effect calculates new red, green and blue values:
+- Red = 0.393 × R + 0.769 × G + 0.189 × B
+- Green = 0.349 × R + 0.686 × G + 0.168 × B
+- Blue = 0.272 × R + 0.534 × G + 0.131 × B
 
-## Application workflow
-
-Choose a file → check its type and size → decode → capture pixels → adjust → download. A replacement starts a fresh edit. Reset restores the current source even after several changes.
-
-## Core logic and calculations
-
-Grayscale uses the rounded sum of 0.299 times red, 0.587 times green and 0.114 times blue. For RGB values 100, 50 and 0 the result is 59. Adding 25 makes all three channels 84. Moving from 25 to 10 gives 69 because each change starts from the original. Alpha remains untouched. Values above 255 saturate and negative results become zero.
-
-## Input validation
-
-Supported formats are PNG, JPEG and WebP. Files must be nonempty and at most 10 MiB. After decoding, the image must fit within 12 million pixels and 8,192 pixels per side. An unreadable image produces a warning.
-
-## Current limitations
-
-One frame is edited at a time. Large images require memory for several pixel buffers. PNG output carries the rendered pixels and may omit original metadata.
-
-## Future enhancements
-
-- **Image resizing** — Specify target dimensions. Proportions remain consistent when locked.
-- **Image rotation** — Rotate in quarter turns. Portrait and landscape dimensions exchange correctly.
-- **Horizontal flipping** — Mirror each row. Left and right corners trade places.
-- **Vertical flipping** — Reverse row order. Top and bottom corners trade places.
-
-## Contribution opportunities
-
-| Experience | Suggested work | How to check it |
-| --- | --- | --- |
-| Beginner | Mirror each row | Left and right corners trade places |
-| Intermediate | Specify target dimensions | Proportions remain consistent when locked |
-| Advanced | Select a bounded rectangle | Export matches the selected source pixels |
-
-These categories describe the likely complexity of a change. Contributors can propose other ideas, combine improvements and expand the tests or documentation. The [development guide](CONTRIBUTING.md#contribution-opportunities) lists suggested files and observable outcomes.
+The canvas pixel buffer clamps values to the valid 0–255 range. The alpha channel is not changed, so transparent pixels remain transparent. Brightness is then added to each color channel.
 
 ## Testing guidelines
-
-Start with a clean test session. Exercise each scenario below at desktop width and repeat the interaction on a narrow viewport. Check the browser console for exceptions and verify that keyboard focus remains visible as the page changes.
-
 | Scenario | Expected behavior |
 | --- | --- |
-| Open a transparent PNG | the checkerboard shows through |
-| Move the slider repeatedly to zero | the same colors return |
-| Toggle grayscale | red, green and blue match |
-| Reset and download | the original resolution is retained |
-| Choose a damaged file | the editor displays a warning |
+| Open a transparent PNG and enable Sepia | Colors become warm and transparent areas remain transparent |
+| Enable Grayscale after Sepia | Grayscale becomes active and Sepia turns off |
+| Enable Sepia after Grayscale | Sepia becomes active and Grayscale turns off |
+| Change brightness while Sepia is active | Sepia remains active and brightness changes |
+| Select Reset Image | Original pixels return and both effects turn off |
+| Download the edited image | A PNG is saved at the source pixel dimensions |
 
-When reporting a discrepancy, include sample dimensions, format, slider position and expected pixel values. Explain what happened and how it differed from the expected result.
+Also check the browser console and repeat the main interactions on a narrow viewport.
+
+## Current limitations
+One image is edited at a time. PNG export may omit original metadata. Large images require memory for multiple pixel buffers.
 
 ## Contribution guidelines
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, branch examples and the review checklist. Submit your changes through a pull request to the [JavaScript repository](https://github.com/jitacm/15-days-dev-javascript). Include enough test detail for another participant to reproduce your result.
-
-## Browser compatibility
-
-Target current Chrome, Edge, Firefox and Safari releases. The browser must support createImageBitmap, canvas pixel access and PNG encoding. Download prompts vary by device. Record the browser version when reporting a difference between devices.
-
-## Data privacy and responsible usage
-
-Choose images you have permission to edit. The workspace keeps its pixels in memory. Downloaded copies remain on the device after closing the page. Use synthetic color samples when reporting visual issues.
+Keep image processing local, preserve alpha values and describe how a change was tested. See [CONTRIBUTING.md](CONTRIBUTING.md) for the project contribution workflow.

@@ -1,60 +1,18 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ImageLab</title>
-    <link rel="icon" href="assets/favicon.svg" />
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="script.js"></script>
-  </head>
-  <body>
-    <main>
-      <header>
-        <h1>
-          <img width="38" height="38" src="assets/favicon.svg" alt="" />
-          ImageLab
-        </h1>
-        <small>Local image editor</small>
-      </header>
-      <div class="studio">
-        <section>
-          <div id="empty">
-            <div class="art"></div>
-            <h2>Bring in an image</h2>
-            <p>Choose a file to begin. Your image stays on this device.</p>
-          </div>
-          <canvas id="canvas" hidden aria-label="Edited image preview"></canvas>
-        </section>
-        <aside>
-          <h2>Source</h2>
-          <input
-            type="file"
-            hidden
-            id="file"
-            accept="image/png,image/jpeg,image/webp"
-          /><button id="choose">Choose Image</button>
-          <p>
-            PNG, JPEG or WebP · Up to 10 MiB, 12 MP and 8,192 pixels per side
-          </p>
-          <p id="error" role="alert"></p>
-          <p id="info" role="status"></p>
-          <fieldset id="tools" disabled>
-            <legend>Adjustments</legend>
-            <label
-              >Brightness <output id="value">0</output
-              ><input
-                type="range"
-                id="brightness"
-                min="-100"
-                max="100"
-                value="0" /></label
-            ><label><input id="gray" type="checkbox" /> Grayscale</label
-            ><button id="reset" class="secondary">Reset Image</button
-            ><button id="download">Download PNG ↓</button>
-          </fieldset>
-        </aside>
-      </div>
-    </main>
-  </body>
-</html>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImageLab</title><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="style.css">
+<script defer src="script.js"></script>
+</head>
+<body><main>
+<header><h1><img width="38" height="38" src="assets/favicon.svg" alt=""> ImageLab</h1><small>Local image editor</small></header>
+<div class="studio"><section><div id="empty"><div class="art"></div><h2>Bring in an image</h2><p>Choose a file to begin. Your image stays on this device.</p></div><canvas id="canvas" hidden aria-label="Edited image preview"></canvas></section>
+<aside><h2>Source</h2><input type="file" hidden id="file" accept="image/png,image/jpeg,image/webp"><button id="choose">Choose Image</button>
+<p>PNG, JPEG or WebP · Up to 10 MiB, 12 MP and 8,192 pixels per side</p><p id="error" role="alert"></p><p id="info" role="status"></p>
+<fieldset id="tools" disabled><legend>Adjustments</legend>
+<label>Brightness <output id="value">0</output><input type="range" id="brightness" min="-100" max="100" value="0"></label>
+<label><input id="gray" type="checkbox"> Grayscale</label>
+<label><input id="sepia" type="checkbox"> Sepia</label>
+<button id="reset" class="secondary">Reset Image</button><button id="download">Download PNG ↓</button>
+</fieldset></aside></div></main></body></html>
