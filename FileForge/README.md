@@ -28,19 +28,22 @@ Protect original files, constrain concurrent reads and separate the naming polic
 Choose Add Files or drop several files onto the page. Each row retains the original name, byte count, last modification date, MIME type and extension category. Files above 32 MiB show an error instead of being read.
 
 **Inspect progress**  
-Two workers process the batch. The counter reports completed reads. The final status distinguishes successful hashing from read errors. The footer counts files, aggregate size, matching content groups and repeated proposed names.
+Two workers process the batch. A live progress bar and percentage report completed reads. The final status distinguishes successful hashing from read errors. The footer counts files, aggregate size, matching content groups and repeated proposed names.
 
-**Filter the view**  
-Choose a category or Duplicates. A filter changes the visible rows while the order, summary and rules still cover the entire collection. Remove drops an entry from memory and recomputes sequence numbers.
+**Preview images and switch themes**  
+Image files display local thumbnails in the collection without uploading their contents. The theme control switches between light and dark palettes; the choice is remembered in this browser.
 
-**Preview names**  
-Find and Replace operate on literal text in the stem. Keep the stem, replace it with a sequence or append a sequence. Prefix and suffix wrap that result. Character case applies to the transformed stem. The final extension keeps its original spelling.
+**Filter, search and sort**  
+Choose a category or Duplicates, search by filename, proposed name, type, category or status, and sort by name, size or modified date. Search and category filters can be combined. The summary and naming rules still cover the entire collection. Escape clears the search field.
 
-**Resolve collisions**  
-Preview refreshes the results. Invalid names and collisions block the affected downloads. Matching hashes are informational because copies with different names may be useful.
+**Preview and undo naming rules**  
+Find and Replace operate on literal text in the stem. Keep the stem, replace it with a sequence or append a sequence. Prefix and suffix wrap that result. Character case applies to the transformed stem. The final extension keeps its original spelling. Undo rename rules restores the previous submitted settings. Save named presets to browser storage and load or delete them later on the same device.
 
-**Save copies**  
-Download uses a temporary object URL. Where folder access is supported, Save all copies appears for multiple valid processed entries and creates a fresh subfolder. Clear Selection discards the list after confirmation.
+**Review duplicate groups and collisions**  
+Preview refreshes the results. Invalid names and collisions block the affected downloads. Expand each duplicate group to inspect the matching original filenames and statuses before deciding which entries to keep. Matching hashes are informational because copies with different names may be useful.
+
+**Save copies and export a report**  
+Download uses a temporary object URL. Where folder access is supported, Save all copies appears for multiple valid processed entries and creates a fresh subfolder. Export CSV report downloads original and proposed names, sizes, file types, categories, processing statuses and SHA-256 values. Clear Selection discards the list after confirmation.
 
 ## Technology stack
 
@@ -112,6 +115,7 @@ FileForge/
 │   ├── fileManager.js
 │   ├── fileReader.js
 │   ├── renameEngine.js
+│   ├── report.js
 │   ├── ui.js
 │   ├── utils.js
 │   ├── validator.js
@@ -133,7 +137,9 @@ The entry page loads `js/app.js`. CSS variables define the palette, style rules 
 - [`duplicateDetector.js`](js/duplicateDetector.js) — Compute digests and group repeats.
 - [`fileManager.js`](js/fileManager.js) — Describe files and coordinate readers.
 - [`fileReader.js`](js/fileReader.js) — Convert FileReader events to a promise.
+- [`progress.js`](js/progress.js) — Calculate bounded processing percentages.
 - [`renameEngine.js`](js/renameEngine.js) — Split and transform names.
+- [`report.js`](js/report.js) — Escape and serialize processing metadata as CSV.
 - [`ui.js`](js/ui.js) — Render previews and status totals.
 - [`utils.js`](js/utils.js) — Format binary sizes.
 - [`validator.js`](js/validator.js) — Check names and collisions.
@@ -210,7 +216,7 @@ At a campus festival, three camera cards contribute IMG_1023.jpg through IMG_102
 
 ## Testing
 
-Open [the browser runner](tests/index.html) from Live Server. The test module imports application functions and passes cases to `testRunner.js`. Wait for the summary, compare expected and actual values, then reload to rerun. The runner contains eleven checks. The following manual scenarios cover additional interactions. Use disposable local data for destructive checks.
+Open [the browser runner](tests/index.html) from Live Server. The test module imports application functions and passes cases to `testRunner.js`. Wait for the summary, compare expected and actual values, then reload to rerun. The runner contains nineteen checks, including duplicate group counts, CSV field escaping, spreadsheet formula-injection protection, CSV row delimiters and progress percentage boundaries. The following manual scenarios cover additional interactions. Use disposable local data for destructive checks.
 
 | ID | Check | Input or action | Expected behavior |
 | --- | --- | --- | --- |
@@ -229,6 +235,16 @@ Open [the browser runner](tests/index.html) from Live Server. The test module im
 | 13 | Size guard | Select 33 MiB file | Limit message and no digest |
 | 14 | Copy | Download unique renamed text | Original and copy contain identical bytes |
 | 15 | Remove | Remove then clear remaining rows | Totals reach zero |
+| 16 | Search and sort | Search a partial filename and sort by size | Matching rows appear in selected order |
+| 17 | Undo rules | Apply a new prefix and undo | Previous naming settings return |
+| 18 | Duplicate review | Expand a duplicate group | All matching original names are listed |
+| 19 | CSV report | Export after processing files | CSV contains metadata and escaped fields |
+| 20 | Keyboard | Tab through filters, search, rules and actions | Focus is visible and controls work without a pointer |
+| 21 | Image preview | Select a local JPEG or PNG | A thumbnail appears in its file row |
+| 22 | Theme | Switch to dark mode and reload | Dark theme is applied and remembered |
+| 23 | Progress | Select several files | Progress percentage advances to 100% |
+| 24 | Presets | Save, load and delete a naming preset | Settings persist across reloads on the same browser |
+| 25 | Progress helper | Run the progress percentage cases | Empty batches return 0; values are rounded and capped at 100 |
 
 ## Troubleshooting
 
@@ -238,7 +254,7 @@ For a blank workspace open Developer Tools and look for failed module requests. 
 
 ## Browser compatibility
 
-The included runner passed in headless Chromium 131 using a local HTTP server. Width checks included 360, 390, 768, 1024, 1280, 1440 and 1920 CSS pixels. Current Edge, Firefox and Safari are expected to support the main module-based interface but were not independently tested. Browser permissions and operating-system dialogs vary.
+The browser runner and responsive layouts should be checked on a local HTTP server before merging. Test narrow widths (360px and 390px), tablet width (768px), and desktop widths (1024px and above). Current Edge, Firefox and Safari are expected to support the main module-based interface but have not been independently verified for this update. Browser permissions and operating-system dialogs vary.
 
 ## Privacy and security
 

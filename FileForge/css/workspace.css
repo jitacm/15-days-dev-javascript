@@ -46,3 +46,291 @@ nav button[aria-pressed="true"] {
 .scroll {
   max-height: 65vh;
 }
+
+
+/* Workspace usability and responsive table polish */
+.workspace {
+  box-shadow: 0 8px 28px rgb(24 24 27 / 5%);
+}
+.workspace > aside,
+.workspace > section,
+.workspace > form {
+  min-width: 0;
+}
+nav button {
+  min-height: 40px;
+  border-radius: 7px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+nav button:hover {
+  background: #fff3eb;
+}
+#drop {
+  min-height: 150px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  text-align: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+#drop.over,
+#drop:focus-visible {
+  border-color: var(--accent);
+  background: #ffeadb;
+}
+#files .scroll {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overscroll-behavior-x: contain;
+}
+#files table {
+  min-width: 680px;
+}
+#files thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--card);
+}
+#files th {
+  background: #fafafa;
+  white-space: nowrap;
+}
+#files tbody tr:nth-child(even) {
+  background: #fcfcfd;
+}
+#files tbody tr:hover {
+  background: #fff7f1;
+}
+#files td:last-child {
+  white-space: nowrap;
+}
+#files td button {
+  min-height: 34px;
+}
+.stats > div {
+  flex: 1 1 150px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+}
+#rules {
+  align-self: start;
+}
+#rules input,
+#rules select {
+  min-height: 42px;
+}
+@media (max-width: 780px) {
+  #drop {
+    min-height: 120px;
+  }
+  #files .scroll {
+    max-height: 55vh;
+  }
+  .stats > div {
+    flex-basis: calc(50% - 8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav button,
+  #drop {
+    transition: none;
+  }
+}
+
+/* Search, sorting, undo and duplicate review controls */
+.collection-tools {
+  display: grid;
+  grid-template-columns: auto minmax(160px, 1fr) auto minmax(150px, 190px);
+  align-items: end;
+  gap: 8px 12px;
+  margin: 0 0 14px;
+}
+.collection-tools label {
+  margin: 0;
+  font-weight: 650;
+}
+.collection-tools input,
+.collection-tools select {
+  min-height: 42px;
+}
+.rule-actions {
+  display: grid;
+  gap: 8px;
+}
+.rule-actions button {
+  width: 100%;
+}
+.report-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0 8px;
+}
+#export-status {
+  color: var(--muted);
+}
+.duplicate-review {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+.duplicate-review:empty {
+  display: none;
+}
+.duplicate-review h3 {
+  margin-bottom: 6px;
+}
+.duplicate-review details {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.duplicate-review summary {
+  font-weight: 650;
+}
+.duplicate-review ul {
+  margin: 8px 0 0;
+  padding-left: 22px;
+}
+.duplicate-review li {
+  padding: 3px 0;
+  overflow-wrap: anywhere;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #087f8c;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .collection-tools {
+    grid-template-columns: 1fr;
+  }
+  .collection-tools label:not(:first-child) {
+    margin-top: 4px;
+  }
+}
+
+
+/* File preview, progress feedback, presets and theme support */
+.file-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 190px;
+}
+.file-thumbnail {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+}
+.progress-wrap {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: min(280px, 100%);
+}
+#processing-progress {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--accent);
+}
+#progress-percent {
+  grid-column: 2;
+  grid-row: 1;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.preset-tools {
+  display: grid;
+  gap: 7px;
+  margin: 16px 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.preset-tools label {
+  margin: 4px 0 0;
+}
+.preset-tools button {
+  width: 100%;
+}
+#preset-status {
+  color: var(--muted);
+  font-size: 12px;
+}
+:root[data-theme="dark"] .workspace,
+:root[data-theme="dark"] .duplicate-review,
+:root[data-theme="dark"] .stats > div {
+  background: var(--card);
+  color: var(--ink);
+}
+:root[data-theme="dark"] header {
+  background: #090b0f;
+  color: var(--ink);
+}
+:root[data-theme="dark"] #bulk,
+:root[data-theme="dark"] #clear,
+:root[data-theme="dark"] #theme-toggle {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] #drop {
+  background: #24202a;
+  border-color: #a66b43;
+  color: #ffd4b5;
+}
+:root[data-theme="dark"] #drop.over {
+  background: #38291f;
+}
+:root[data-theme="dark"] #files th,
+:root[data-theme="dark"] #files tbody tr:nth-child(even) {
+  background: #202630;
+}
+:root[data-theme="dark"] #files tbody tr:hover,
+:root[data-theme="dark"] nav button:hover,
+:root[data-theme="dark"] nav button[aria-pressed="true"] {
+  background: #33291f;
+  color: #ffd2ad;
+}
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] button {
+  background-color: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .primary {
+  background: var(--accent);
+  color: #21150c;
+}
+:root[data-theme="dark"] #progress {
+  color: #a8c7ff;
+}
+@media (max-width: 760px) {
+  .progress-wrap {
+    width: 100%;
+  }
+}
+
+/* Override the general table icon sizing for actual image thumbnails. */
+#files img.file-thumbnail {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  margin: 0;
+  object-fit: cover;
+}

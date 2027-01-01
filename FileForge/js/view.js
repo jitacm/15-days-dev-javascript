@@ -20,7 +20,7 @@ export function table(headers, rows) {
   wrap.append(
     el(
       "table",
-      el("thead", el("tr", ...headers.map((h) => el("th", h)))),
+      el("thead", el("tr", ...headers.map((h) => { const th = el("th", h); th.scope = "col"; return th; }))),
       body,
     ),
   );

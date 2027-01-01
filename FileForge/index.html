@@ -18,85 +18,91 @@
       </div>
       <span>Local processing · 32 MiB per file</span>
       <div class="row">
-        <input type="file" multiple hidden id="picker" /><button
-          id="add"
-          class="primary"
-        >
-          <img width="18" height="18" alt="" src="assets/icons/add.svg" />Add
-          Files</button
-        ><button id="bulk" hidden>Save all copies</button
-        ><button id="clear">
-          <img
-            width="18"
-            height="18"
-            alt=""
-            src="assets/icons/clear.svg"
-          />Clear Selection
+        <input type="file" multiple hidden id="picker" />
+        <button id="add" class="primary">
+          <img width="18" height="18" alt="" src="assets/icons/add.svg" />Add Files
         </button>
+        <button id="bulk" hidden>Save all copies</button>
+        <button id="clear">
+          <img width="18" height="18" alt="" src="assets/icons/clear.svg" />Clear Selection
+        </button>
+        <button id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
       </div>
     </header>
     <main>
       <div class="row between">
         <div>
           <h1>File workspace</h1>
-          <p>
-            Organize your files without uploading them. Originals stay
-            unchanged.
-          </p>
+          <p>Organize your files without uploading them. Originals stay unchanged.</p>
         </div>
-        <span role="status" id="progress"></span>
+        <div class="progress-wrap">
+          <span role="status" id="progress" aria-live="polite">Ready for files</span>
+          <progress id="processing-progress" max="100" value="0" aria-label="File processing progress"></progress>
+          <span id="progress-percent">0%</span>
+        </div>
       </div>
-      <p role="alert" id="notice"></p>
+      <p role="alert" id="notice" aria-live="assertive"></p>
       <div class="workspace">
         <aside>
           <h2>Collection</h2>
-          <nav id="filters"></nav>
-          <img
-            class="hero"
-            src="assets/images/hero.webp"
-            alt="File folders and sorted documents"
-          />
+          <nav id="filters" aria-label="Filter files by category"></nav>
+          <img class="hero" src="assets/images/hero.webp" alt="File folders and sorted documents" />
         </aside>
-        <section>
+        <section aria-label="File collection">
+          <div class="collection-tools" role="search">
+            <label for="search">Search files</label>
+            <input id="search" type="search" placeholder="Search file names or types…" autocomplete="off" />
+            <label for="sort">Sort by</label>
+            <select id="sort">
+              <option value="name-asc">Name · A to Z</option>
+              <option value="name-desc">Name · Z to A</option>
+              <option value="size-desc">Largest first</option>
+              <option value="size-asc">Smallest first</option>
+              <option value="date-desc">Newest first</option>
+              <option value="date-asc">Oldest first</option>
+            </select>
+          </div>
           <button id="drop">
-            <img
-              class="empty"
-              src="assets/images/empty.webp"
-              alt="Open folder"
-            />Drop files here or browse
+            <img class="empty" src="assets/images/empty.webp" alt="" />Drop files here or browse
           </button>
-          <div id="files"></div>
+          <div id="files" aria-live="polite"></div>
+          <section id="duplicate-review" class="duplicate-review" aria-label="Duplicate groups"></section>
         </section>
         <form id="rules">
           <h2>Naming rules</h2>
-          <label>Prefix<input name="prefix" /></label
-          ><label>Suffix<input name="suffix" /></label
-          ><label>Find text<input name="find" /></label
-          ><label>Replace with<input name="replacement" /></label
-          ><label
-            >Numbering<select name="number">
-              <option value="">Keep name</option>
-              <option value="only">Replace name · 001</option>
-              <option value="append">Append · _001</option>
-            </select></label
-          ><label
-            >Base name case<select name="mode">
-              <option>Original</option>
-              <option>Lowercase</option>
-              <option>Uppercase</option>
-            </select></label
-          ><button class="primary">
-            <img
-              width="18"
-              height="18"
-              alt=""
-              src="assets/icons/go.svg"
-            />Preview</button
-          ><small
-            >Rules apply to the whole collection. Extensions stay
-            unchanged.</small
-          >
+          <label>Prefix<input name="prefix" /></label>
+          <label>Suffix<input name="suffix" /></label>
+          <label>Find text<input name="find" /></label>
+          <label>Replace with<input name="replacement" /></label>
+          <label>Numbering<select name="number">
+            <option value="">Keep name</option>
+            <option value="only">Replace name · 001</option>
+            <option value="append">Append · _001</option>
+          </select></label>
+          <label>Base name case<select name="mode">
+            <option>Original</option>
+            <option>Lowercase</option>
+            <option>Uppercase</option>
+          </select></label>
+          <div class="rule-actions">
+            <button class="primary">Preview</button>
+            <button type="button" id="undo-rules" disabled>Undo rename rules</button>
+          </div>
+          <div class="preset-tools">
+            <label for="preset-list">Saved naming presets</label>
+            <select id="preset-list"><option value="">Choose a saved preset</option></select>
+            <label for="preset-name">Preset name</label>
+            <input id="preset-name" maxlength="40" placeholder="e.g. Event photos" />
+            <button type="button" id="save-preset">Save current preset</button>
+            <button type="button" id="delete-preset" disabled>Delete selected preset</button>
+            <span id="preset-status" role="status" aria-live="polite"></span>
+          </div>
+          <small>Rules apply to the whole collection. Extensions stay unchanged.</small>
         </form>
+      </div>
+      <div class="report-actions">
+        <button type="button" id="export-report" disabled>Export CSV report</button>
+        <span id="export-status" role="status" aria-live="polite"></span>
       </div>
       <footer id="summary" class="stats"></footer>
     </main>

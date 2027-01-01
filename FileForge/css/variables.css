@@ -8,3 +8,13 @@
   --contrast: #17100c;
   color-scheme: light;
 }
+:root[data-theme="dark"] {
+  --bg: #111318;
+  --card: #1b1f27;
+  --ink: #f3f4f6;
+  --muted: #b2b8c4;
+  --line: #343b47;
+  --accent: #fb923c;
+  --contrast: #17100c;
+  color-scheme: dark;
+}
