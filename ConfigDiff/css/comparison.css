@@ -33,3 +33,40 @@ article pre {
 .type {
   color: #c8a3ff;
 }
+
+
+/* Comparison hierarchy */
+#tree {
+  margin-top: 12px;
+  padding: 4px 2px;
+  border-radius: 8px;
+  scrollbar-color: #52647d #111827;
+}
+#tree > details:first-of-type {
+  margin-top: 8px;
+}
+#tree details {
+  border-left-color: #34445b;
+}
+#tree summary {
+  padding: 7px 9px;
+  border-radius: 6px;
+  color: #a9d0ff;
+  overflow-wrap: anywhere;
+}
+#tree summary:hover {
+  background: rgba(88, 166, 255, 0.08);
+}
+#tree article {
+  border-radius: 7px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  background: #111a27;
+}
+#tree article pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.18);
+}

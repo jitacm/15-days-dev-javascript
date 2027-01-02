@@ -46,3 +46,46 @@
   font-size: 13px;
   color: #87c5fd;
 }
+
+
+/* Clearer editor panels and status hierarchy */
+.editors section {
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+}
+.editors section h2 {
+  font-size: 15px;
+  font-weight: 680;
+}
+.editors section > .row:first-child {
+  align-items: center;
+  gap: 10px;
+}
+.editors section > .row:first-child > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.editors button {
+  min-height: 34px;
+  border-radius: 6px;
+}
+.code {
+  border-radius: 7px;
+  overflow: hidden;
+  background: #0b1220;
+}
+.code textarea {
+  min-width: 0;
+  width: 100%;
+  caret-color: #79c0ff;
+}
+.code textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.editors span {
+  text-align: right;
+  overflow-wrap: anywhere;
+}

@@ -11,7 +11,9 @@ export function editor(name, reset) {
     input = panel.querySelector("input"),
     [open, copy] = panel.querySelectorAll("button");
   panel.querySelector("h2").textContent = name;
-  area.setAttribute("aria-label", name);
+  area.setAttribute("aria-label", name + " editor");
+  panel.querySelector("span").setAttribute("role", "status");
+  panel.querySelector("span").setAttribute("aria-live", "polite");
   function sync() {
     gutter.scrollTop = area.scrollTop;
   }
